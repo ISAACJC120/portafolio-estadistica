@@ -10,3 +10,5 @@ node_modules/
 *.log
 *.tmp
 work/
+test-results/
+playwright-report/

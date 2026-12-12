@@ -1,176 +1,135 @@
-# Portafolio Digital de Estadística
+# Portafolio de Estadística — Isaac Chávez
 
-Portafolio académico de **Isaac Chávez**, estudiante de cuarto semestre de **Pedagogía de las Ciencias Experimentales, Informática**, en la **Universidad Central del Ecuador**, Facultad de Filosofía, Letras y Ciencias de la Educación. Asignatura: Estadística. Docente: **Mgtr. Diego Tipán**.
+Versión 3: una calculadora como entrada al portafolio. ON acerca la cámara a su pantalla y abre un menú con cuatro módulos independientes. Sitio estático en HTML, CSS y JavaScript, compatible con GitHub Pages. No necesita compilación ni dependencias para funcionar.
 
-**Sitio:** https://isaacjc120.github.io/portafolio-estadistica/
+## Abrir
 
-Presentación académica, evidencias enlazadas a Notion, calculadora de media, mediana y moda, gráfico de frecuencias, hoja de vida, certificaciones y contacto. HTML, CSS y JavaScript puro; sin compilación, cuentas, bases de datos ni servicios de pago. El período académico y los documentos aún no proporcionados permanecen pendientes.
-
-## Archivos
-
-Para facilitar la edición y la carga desde el navegador, los archivos de esta versión están en la raíz, separados por responsabilidad:
-
-```text
-index.html             Estructura semántica y contenido académico
-styles.css             Diseño adaptable, temas y estilos de impresión
-datos.js               Archivo para editar enlaces y contenido variable
-estadistica.js         Validación y funciones estadísticas puras
-app.js                 Navegación, tarjetas, calculadora y gráficos
-qrcode.min.js          Generador local de QR (tercero, licencia MIT)
-LICENSE-qrcode.txt     Licencia del generador QR
-favicon.svg            Icono original del sitio
-README.md              Guía de edición y despliegue
-.gitignore             Exclusiones de Git
-.nojekyll              Publicación estática sin procesamiento Jekyll
-```
-
-Para imágenes o documentos puedes crear `recursos/imagenes/` y `recursos/documentos/`. Utiliza rutas relativas como `./recursos/documentos/certificado.pdf`, nombres sin espacios y coincidencia exacta de mayúsculas. No hay rutas absolutas dependientes del nombre del repositorio.
-
-## Abrir y editar localmente
-
-Con Git y Visual Studio Code instalados, abre una terminal en la carpeta donde quieras guardar el proyecto:
+Abre `index.html` en el navegador o inicia un servidor desde esta carpeta:
 
 ```powershell
-git clone https://github.com/ISAACJC120/portafolio-estadistica.git
-cd portafolio-estadistica
-code .
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-`clone` crea la carpeta y descarga el historial; `cd` entra en ella; `code .` abre Visual Studio Code. Abre `index.html` directamente en el navegador. Si tienes Python, también puedes usar:
+Visita http://127.0.0.1:8000. La copia local no modifica el sitio publicado.
 
-```powershell
-python -m http.server 8000
-```
+## La experiencia
 
-Abre http://localhost:8000 y detén el servidor con Ctrl+C al terminar.
+- **Entrada:** calculadora con relieve, pantalla LCD y botón ON. El zoom dura menos de un segundo y conserva las proporciones de la pantalla. Escape lo cancela.
+- **Menú:** cuatro opciones, sin mostrar todos los contenidos a la vez.
+- **Portafolio:** cuaderno de Notion y los nueve apartados de evidencias.
+- **Laboratorio:** cálculos, ejemplos y gráficos. La distribución normal está dentro de un desplegable adicional.
+- **Documentos:** hoja de vida, certificado y acceso a Notion.
+- **Perfil:** presentación, fotografía y GitHub.
 
-## Actualizar el contenido
+Las teclas PORT, LAB, DOC e INFO permiten entrar directamente a cada módulo. Las teclas numéricas de la portada son parte de la ilustración; los cálculos se realizan en el Laboratorio. Se puede saltar la animación desde el enlace de entrada. La preferencia de movimiento reducido también omite el zoom.
 
-Edita **datos.js** y conserva comillas, comas y corchetes. Una cadena vacía (`""`) significa que ese dato está pendiente. No hace falta editar el HTML para añadir evidencias o certificados.
+Cada módulo tiene una URL propia: `#panel`, `#evidencias`, `#laboratorio`, `#documentos` y `#perfil`. Las pantallas cambian sin recargar los formularios. Atrás y Adelante del navegador funcionan, y cambiar de sección no borra los datos del laboratorio. `#inicio` vuelve a la calculadora. Se conserva el acceso directo a `#seccion-glosario` y al resto de apartados.
 
-### Período, hoja de vida y contacto
+## Contenido pendiente
 
-Completa `periodo`, `hojaDeVidaUrl` y `notionUrl` con tus datos reales. La hoja de vida acepta HTTPS o un PDF local con ruta `./recursos/...`. Cada contacto tiene `nombre` y `url`; para correo usa `mailto:tu-direccion-real`. Las URL web deben comenzar por `https://`. Los vínculos externos se abren con `noopener noreferrer`. No publiques información privada.
+El ZIP recibido no incluía evidencias en `datos.js`. Por eso esta versión muestra nueve apartados preparados, con estados explícitos de contenido pendiente. No se han inventado trabajos, notas, reflexiones ni enlaces. El enlace actual de Notion se conserva por indicación del autor, aunque su URL menciona Matemáticas. Los dos documentos de Drive también se conservan.
 
-### Evidencias de Notion
+El período se presenta como 2026–2027, según la rúbrica adjunta. Revisa el texto si necesitas otro formato.
 
-1. Duplica la estructura del portafolio de Matemáticas y nombra la copia Estadística, conservando el original.
-2. Organiza las páginas según las unidades y actividades reales.
-3. En la página de Notion, usa Compartir → Publicar. Revisa qué subpáginas quedan públicas antes de confirmar.
-4. Copia el enlace del sitio publicado, no uno privado del espacio de trabajo.
-5. Comprueba el enlace en una ventana privada sin iniciar sesión.
-6. Añade un objeto a `evidencias` en `datos.js`. Los nombres de unidad generan automáticamente el filtro.
+## Añadir evidencias
 
-Ejemplo de estructura **provisional**, para reemplazar con contenido real:
+La guía [Cómo subir tus trabajos](GUIA-EVIDENCIAS.md) explica el proceso desde Drive y GitHub, con el ejemplo de ocho PDF de mapas mentales.
+
+Edita `datos.js`. Todas las secciones usan un identificador: `laboratorios`, `mapas-mentales`, `deberes`, `lecciones`, `ensayos`, `examenes`, `dramatizacion`, `glosario`, `otros`.
+
+Ejemplo de estructura, para reemplazar con un trabajo real:
 
 ```js
 evidencias: [
   {
-    titulo: "Reemplazar por el título real",
-    descripcion: "Reemplazar por una descripción breve",
-    unidad: "Reemplazar por la unidad real",
-    url: "",
-    imagen: "",
-    provisional: true
+    seccion: "deberes",
+    numero: "01",
+    titulo: "Título real del trabajo",
+    fecha: "2026-12-11",
+    descripcion: "Descripción breve de lo que contiene el documento.",
+    url: "https://drive.google.com/file/d/ID_REAL/view",
+    reflexion: "Qué aprendí, qué dificultad corregí y cómo lo puedo aplicar."
   }
 ]
 ```
 
-Cuando incorpores una actividad real, elimina `provisional` o usa `false`. Añade más objetos separados por coma. El contenido de cada evidencia se actualiza en Notion; la tarjeta se actualiza en este archivo. Si cambia la URL pública, actualízala también aquí. No se utiliza la API de Notion ni claves privadas. Los enlaces vacíos no generan botones ficticios.
+No copies `ID_REAL` como enlace final. Usa la URL de cada PDF, no solamente la carpeta de Drive. La búsqueda y el filtro aparecen al añadir el primer registro. El contador cuenta URL HTTPS con formato válido; **no certifica que el documento exista o tenga permisos públicos**. Las URL vacías o no válidas se muestran como pendientes. Un identificador de sección desconocido se agrupa en Otros trabajos.
 
-### Certificados y QR
+En `secciones`, completa `reflexion` con una reflexión propia de cada apartado. La sección Dramatización queda preparada para cuando el docente asigne esa actividad. Glosario y Otros trabajos tienen apartados propios.
 
-Power BI permanece como `estado: "pendiente"`. Cuando recibas el certificado, completa su registro:
+Los enlaces `#seccion-deberes`, `#seccion-glosario`, etc. abren directamente su apartado. Las evidencias se insertan como texto seguro, sin interpretar HTML del archivo de datos.
 
-```js
-{
-  titulo: "Power BI",
-  estado: "disponible",
-  entidad: "",
-  fecha: "",
-  imagen: "",
-  pdfUrl: "",
-  verificacionUrl: ""
-}
-```
+## Antes de entregar
 
-`imagen` y `pdfUrl` aceptan HTTPS o rutas `./recursos/...`. `verificacionUrl` debe ser una URL HTTPS oficial comprobada por ti. Con esa URL y estado disponible, el navegador genera un QR localmente, sin servicios externos. El enlace ofrece una alternativa accesible; un QR solo abre la URL y no demuestra autenticidad por sí mismo. Si la URL es demasiado larga para generar el QR, se conserva el botón. No se inventan entidad emisora, fechas ni códigos. Añade otros objetos para más certificados.
+1. Compara el número, la numeración y la clasificación de trabajos con el portafolio físico.
+2. Incorpora PDF completos, rectos y legibles, con calificación, retroalimentación y correcciones cuando correspondan.
+3. Conserva la convención de nombres de la rúbrica: `Sección_N°_Tema_Fecha_Apellido`.
+4. Organiza Drive con las mismas secciones y comprueba **cada enlace desde una sesión sin acceso a tu cuenta**.
+5. Añade las reflexiones personales; la aplicación no puede redactar como hechos aprendizajes que no se han aportado.
+6. Actualiza el enlace de Notion cuando tengas el definitivo.
 
-## Laboratorio estadístico
+## Interacción y accesibilidad
 
-- Separa números con espacios, punto y coma o saltos de línea.
-- Para decimales, usa punto o coma: `2,5; 3,5; 4`.
-- `1,2` representa el decimal 1.2; usa `1; 2` para dos valores.
-- No uses separadores de miles ni notación científica. Se aceptan negativos y cero.
-- Límite educativo: 2000 datos, con valores absolutos de hasta 10¹².
-- Media: suma compensada dividida entre la cantidad de datos.
-- Mediana: valor central de la lista ordenada; para cantidad par, promedio de los dos centrales.
-- Moda: todos los valores con frecuencia máxima. Si todos aparecen una sola vez, se muestra «Sin moda», incluido el caso de un único dato. Los empates con frecuencia mayor que uno muestran todas las modas.
-- Resultados con hasta 6 decimales; etiquetas y tabla conservan los valores interpretados. JavaScript usa coma flotante: no es una herramienta de precisión arbitraria.
-- Con más de 30 valores distintos, el gráfico presenta los 30 más frecuentes. La tabla conserva todos.
-- Un error o una edición invalida los resultados anteriores.
-- Los datos no se transmiten ni se almacenan. Solo se guarda la preferencia de tema.
+- Tema oscuro inicial y alternativa clara. Se recuerda la preferencia.
+- Pausa de animaciones y respeto a `prefers-reduced-motion` del sistema.
+- Animación de encendido con zoom, entrada de pantallas, curva y barras; desplazamiento nativo dentro de cada apartado.
+- Navegación por teclado, enlace para saltar contenido, menú móvil con Escape y foco visible.
+- Con JavaScript se muestra solo el módulo elegido. Sin JavaScript, todos los contenidos estáticos permanecen disponibles como una página con enlaces.
+- Enlaces principales disponibles sin JavaScript. El índice y los cálculos necesitan JavaScript.
+- Tabla textual como alternativa al gráfico de frecuencias.
+- Sin CDN, fuentes externas, rastreadores, claves ni backend. Los datos del laboratorio no se transmiten ni se guardan.
 
-Comprobaciones: `4; 6; 6; 8; 11` → media 7, mediana 6, moda 6. `1; 2; 3; 4` → media y mediana 2,5, sin moda. `1; 1; 2; 2` → media y mediana 1,5, modas 1 y 2.
+## Laboratorio
 
-## Git y publicación
+Acepta hasta 2000 números entre −10¹² y 10¹². Separa con espacios, saltos de línea o punto y coma. El punto y la coma sirven como separador decimal, **no** como separador de observaciones. `1,2` es un dato decimal; `1; 2` son dos datos. No acepta separadores de miles ni notación científica.
 
-### Actualizar este repositorio
+La suma usa compensación para reducir errores de coma flotante. Los resultados se muestran con hasta seis decimales; la tabla conserva los valores interpretados. Una edición invalida los resultados anteriores. Si ningún valor se repite, se indica Sin moda; si varios valores comparten la mayor frecuencia mayor que uno, se muestran todas las modas. Esto incluye la convención elegida para series uniformes con repeticiones.
 
-Después de editar y comprobar el sitio:
+Con más de 30 valores distintos se grafican los 30 más frecuentes, ordenados numéricamente. La tabla conserva todos. El explorador adicional del laboratorio es un modelo matemático ilustrativo de densidad normal con media cero, no un gráfico de calificaciones.
 
-```powershell
-git status
-git add index.html styles.css datos.js estadistica.js app.js qrcode.min.js LICENSE-qrcode.txt favicon.svg README.md .gitignore .nojekyll
-git commit -m "Actualizar portafolio de Estadística"
-git push origin main
-```
+## Archivos
 
-`status` revisa cambios; `add` prepara los archivos; `commit` guarda una versión; `push` la sube. Para cambios de contenido basta `git add datos.js`. Añade también las rutas de cualquier documento nuevo. GitHub puede solicitar autenticación; no uses la contraseña de la cuenta como contraseña Git.
+| Archivo | Función |
+| --- | --- |
+| `index.html` | Estructura, contenido y enlaces de respaldo |
+| `styles.css` | Diseño, adaptación, temas y movimiento reducido |
+| `datos.js` | Enlaces, secciones y evidencias editables |
+| `estadistica.js` | Validación y cálculos puros |
+| `app.js` | Navegación, gráfica, archivo y laboratorio |
+| `experience.js` | Encendido, transición con zoom y navegación entre pantallas |
+| `experience.css` | Calculadora, pantalla del menú y disposición de los módulos |
+| `recursos/foto-isaac.png` | Fotografía original proporcionada |
+| `tests/` | Pruebas de cálculos, interfaz y accesibilidad automática |
 
-También puedes editar `datos.js` directamente en GitHub con el lápiz y guardar con **Commit changes**, sin reinstalar ni recompilar.
+La fotografía original se conserva. Los archivos históricos `qrcode.min.js` y su licencia se conservan del ZIP pero no se cargan: el certificado se abre mediante su enlace directo, sin presentarlo como verificación de autenticidad.
 
-### Inicialización desde cero (referencia)
+## Comprobar cambios
 
-Solo para un proyecto y repositorio remoto **nuevos y vacíos**, no para ejecutar sobre este portafolio:
+Para los cálculos, basta Node.js:
 
 ```powershell
-mkdir portafolio-estadistica
-cd portafolio-estadistica
-code .
-git init -b main
-# Crear o copiar los archivos del sitio antes del siguiente paso.
-git add .
-git commit -m "Crear portafolio de Estadística"
-git remote add origin https://github.com/ISAACJC120/portafolio-estadistica.git
-git push -u origin main
+npm test
 ```
 
-El repositorio se crea en GitHub con **New repository**, nombre y visibilidad pública. La secuencia supone que no tiene otro README ni historial remoto. Para el repositorio actual usa `git clone`; no fuerces la subida ni sobrescribas el historial.
+Para las pruebas en navegador, instala las dependencias de desarrollo y utiliza Microsoft Edge instalado:
 
-### GitHub Pages
+```powershell
+npm ci
+npm run test:browser
+```
 
-1. Repositorio → **Settings → Pages**.
-2. En **Build and deployment**, elige **Deploy from a branch**.
-3. Selecciona **main** y **/(root)**; pulsa **Save**.
-4. Espera **pages build and deployment** en **Actions**.
-5. Abre https://isaacjc120.github.io/portafolio-estadistica/ y revisa estilos, navegación y calculadora.
+La prueba levanta su propio servidor local y lo cierra al terminar. Guarda capturas e informe en `../revision-portafolio/validacion-calculadora/`. Incluye encendido, cancelación del zoom, movimiento reducido, navegación por pantallas, conservación de datos, pruebas adaptables y auditoría de accesibilidad. No usa tus sesiones de navegador ni publica datos. Los casos de evidencia de prueba se inyectan solo en la sesión de prueba y nunca modifican `datos.js`. Una auditoría automática de accesibilidad no sustituye una revisión humana completa.
 
-Los commits posteriores en `main` actualizan Pages automáticamente. Si tarda en aparecer un cambio, revisa Actions y recarga sin caché. El repositorio de Matemáticas es independiente.
+## Publicar en el repositorio existente
 
-## Accesibilidad y mantenimiento
+Repositorio: [ISAACJC120/portafolio-estadistica](https://github.com/ISAACJC120/portafolio-estadistica). Sitio: [Portafolio de Estadística](https://isaacjc120.github.io/portafolio-estadistica/).
 
-HTML semántico, foco visible, enlace para saltar al contenido, menú móvil con estado accesible, errores anunciados, resultados con región de estado, tablas alternativas a gráficos y respeto a movimiento reducido. Temas claro/oscuro, sin fuentes externas ni CDN. Comprueba el móvil y los enlaces públicos después de cada actualización.
+Los archivos web y `recursos/` se encuentran en la raíz, junto con `.nojekyll`. Con Pages configurado desde `main` y `/(root)`, cada commit en esa rama actualiza el sitio. Para añadir trabajos basta editar `datos.js` y guardar con **Commit changes**. Conserva el historial; no uses force push. No subas `node_modules/`, capturas de prueba o el ZIP.
 
-Pendiente de contenido real: período académico, unidades y actividades, enlaces de Notion, hoja de vida y certificado definitivo de Power BI. Estos pendientes no impiden utilizar la página ni la calculadora.
+## Referencias de diseño
 
-## Documentación de referencia
+- [Seeing Theory](https://github.com/seeingtheory/Seeing-Theory): exploración visual de conceptos estadísticos.
+- [Brittany Chiang v4](https://github.com/bchiang7/v4): referencia de jerarquía y navegación de un portafolio oscuro.
+- [Discusión en r/webdev](https://www.reddit.com/r/webdev/comments/1f1ltsx/): comentarios sobre movimiento, tiempos de interacción y experiencia móvil.
 
-- [Publicar páginas de Notion](https://www.notion.com/help/public-pages-and-web-publishing).
-- [Configurar la fuente de GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-
-## Créditos
-
-Diseño, icono y gráfico ilustrativo propios del proyecto. No se utiliza el logotipo de la universidad porque no se proporcionó el archivo oficial.
-
-QRCode.js, David Shim, licencia MIT: https://github.com/davidshimjs/qrcodejs. Copia local del commit `04f46c6a0708418cb7b96fc563eacae0fbf77674`; licencia en `LICENSE-qrcode.txt`. Sin dependencias de pago ni seguimiento analítico.
+Son referencias conceptuales: no se ha copiado código, marca ni material gráfico de esos proyectos. El código estadístico parte del archivo ya incluido en el portafolio original.

@@ -1,0 +1,14 @@
+{
+  "name": "portafolio-estadistica",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Portafolio académico estático de Isaac Chávez",
+  "scripts": {
+    "test": "node --test tests/estadistica.test.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2",
+    "@axe-core/playwright": "4.11.1"
+  }
+}
