@@ -201,6 +201,125 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('.evidence-item a').count(),1);
     assert.equal(await page.locator('#evidence-total').textContent(),'8 evidencias');
     report.checks.push('Editor, PDF por lote, vista previa, Drive, rechazo de duplicados y cambios simultáneos, publicación simulada y lectura de ocho mapas');
+    // El motor simulado permite terminar o cancelar cada frase de forma determinista.
+    const speech = await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',deviceScaleFactor:1.25});
+    await speech.addInitScript(()=>{
+      const synth=new EventTarget();
+      const spoken=[];
+      const spanish=[
+        {voiceURI:'helena',name:'Microsoft Helena',lang:'es-ES',localService:true},
+        {voiceURI:'pablo',name:'Microsoft Pablo',lang:'es-ES',localService:true}
+      ];
+      synth.getVoices=()=>spanish;
+      synth.speak=u=>{spoken.push([u.text,u.voice?.name,u.pitch,u.rate]);synth.active=u};
+      synth.cancel=()=>{synth.last=synth.active;synth.active=null};
+      synth.complete=()=>{const u=synth.active;synth.active=null;u?.onend()};
+      Object.defineProperty(window,'speechSynthesis',{value:synth});
+      Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(text){this.text=text}}});
+      window.spoken=spoken;
+    });
+    const voicePage=await speech.newPage();
+    voicePage.on('pageerror',e=>errors.push(e.message));
+    const lines=async()=>voicePage.evaluate(()=>window.spoken);
+    const lastLine=async()=>(await lines()).at(-1)[0];
+    const finish=async()=>voicePage.evaluate(()=>{for(let i=0;i<15&&speechSynthesis.active;i++)speechSynthesis.complete()});
+    const press=async(selector)=>voicePage.locator(selector).click({timeout:5000});
+    const changeView=async view=>{
+      await press(`#nav a[href="#${view}"]`);
+      await voicePage.locator(`html[data-view="${view}"]`).waitFor({timeout:5000});
+    };
+    await voicePage.goto(base);
+    await voicePage.evaluate(()=>document.fonts.ready);
+    for(const width of [390,1440]){
+      await voicePage.setViewportSize({width,height:960});
+      for(const angle of [-57,-38,-19,0,19,38,57]){
+        await voicePage.evaluate(a=>document.querySelector('.device-stack').style.setProperty('--y',a+'deg'),angle);
+        await voicePage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+        const hiddenKeys=await voicePage.evaluate(()=>{
+          const stack=document.querySelector('.device-stack');
+          if(stack.children.length!==1 || getComputedStyle(stack).transformStyle!=='flat')return ['fondo sobrepuesto'];
+          return [...stack.querySelectorAll('button,a,#reading')].filter(key=>{
+            const b=key.getBoundingClientRect();
+            return !key.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+          }).map(key=>key.textContent);
+        });
+        assert.deepEqual(hiddenKeys,[],`Todas las teclas visibles a ${angle}° y ${width}px`);
+      }
+    }
+    await press('.turner button:first-child');
+    await press('.turner button:first-child');
+    await press('.number-keys button:nth-child(9)');await press('.number-keys button:nth-child(10)');
+    assert.equal(await voicePage.locator('#reading').textContent(),'12');
+    await voicePage.screenshot({path:path.join(outputDir,'giro-corregido.png')});
+    assert.deepEqual(await lines(),[]);
+    await press('.function-keys [href="#evidencias"]');
+    await voicePage.locator('html[data-view="evidencias"]').waitFor();
+    assert.equal((await lines())[0][1],'Microsoft Pablo');
+    assert.ok((await lines())[0][2]<.8);
+    assert.match(await lastLine(),/Portafolio/);
+    await press('#seccion-mapas-mentales summary');
+    await press('#nav a[href="#evidencias"]');
+    assert.equal((await lines()).length,1);
+    await changeView('laboratorio');
+    assert.match(await lastLine(),/Laboratorio en línea/);
+    await press('[data-example="extremo"]');
+    assert.match(await lastLine(),/11 por el 41/);
+    await press('#lab-steps');
+    assert.equal(await voicePage.locator('#lab-script .current-step').count(),1);
+    await finish();
+    assert.match((await lines()).map(x=>x[0]).join(' '),/de 7 a 13/);
+    await press('[data-example="bimodal"]');
+    assert.match(await lastLine(),/dos modas/);
+    await press('#lab-play');
+    assert.equal(await voicePage.evaluate(()=>speechSynthesis.active===null),true);
+    const nBefore=(await lines()).length;
+    await voicePage.evaluate(()=>speechSynthesis.last?.onend());
+    assert.equal((await lines()).length,nBefore);
+    await voicePage.locator('#data-input').fill('2,5 3,5 4 10');
+    assert.equal(await voicePage.locator('#lab-guide').isVisible(),false);
+    assert.equal((await lines()).length,nBefore);
+    await press('#stats-form button[type=submit]');
+    assert.match(await lastLine(),/media de 5/);
+    await voicePage.evaluate(()=>speechSynthesis.complete());
+    assert.match(await lastLine(),/3 coma 5 y 4.*3 coma 75/);
+    await voicePage.screenshot({path:path.join(outputDir,'atlas-laboratorio.png'),fullPage:true});
+    await finish();
+    assert.match(await lastLine(),/rango de 7 coma 5/);
+    assert.match(await voicePage.locator('#lab-script').innerText(),/no hay moda/);
+    for(const [values,phrase] of [['9',/un dato/],['2 2 2',/son iguales/],['-3 -1 -1 5',/moda es -1/]]){
+      await voicePage.locator('#data-input').fill(values);
+      await press('#stats-form button[type=submit]');
+      assert.match(await voicePage.locator('#lab-script').innerText(),phrase);
+    }
+    await voicePage.locator('#data-input').fill('hola');
+    await press('#stats-form button[type=submit]');
+    assert.equal(await voicePage.locator('#lab-guide').isVisible(),false);
+    await changeView('documentos');assert.match(await lastLine(),/Documentos/);
+    await changeView('perfil');assert.match(await lastLine(),/Perfil/);
+    await press('#voice-toggle');
+    assert.equal(await voicePage.evaluate(()=>speechSynthesis.active===null),true);
+    const silent=(await lines()).length;
+    await changeView('laboratorio');await press('[data-example="base"]');
+    assert.equal((await lines()).length,silent);
+    await press('#lab-play');assert.match(await lastLine(),/Análisis completo/);
+    await voicePage.keyboard.press('Escape');
+    assert.equal(await voicePage.evaluate(()=>speechSynthesis.active===null),true);
+    await voicePage.reload();
+    assert.equal(await voicePage.locator('#voice-toggle').getAttribute('aria-pressed'),'false');
+    assert.deepEqual(await lines(),[]);
+    await press('#voice-toggle');await press('#voice-open');
+    await voicePage.locator('#voice-style').selectOption('natural');
+    assert.equal((await lines()).at(-1)[2],1);
+    await voicePage.locator('#speaker').selectOption('helena');
+    assert.equal((await lines()).at(-1)[1],'Microsoft Helena');
+    await voicePage.reload();await press('#voice-open');
+    assert.equal(await voicePage.locator('#speaker').inputValue(),'helena');
+    assert.equal(await voicePage.locator('#voice-style').inputValue(),'natural');
+    await voicePage.locator('#question').fill('abrir laboratorio');await voicePage.locator('#question').press('Enter');
+    assert.equal((await lines()).length,1);
+    await speech.close();
+    report.checks.push('Giro de −57° a 57° en móvil y escritorio, 23 teclas y lectura accesibles en cada posición');
+    report.checks.push('Narración simulada de cuatro módulos, informes de voz por cálculo, pasos, cancelación, silencio y preferencias persistentes');
     const animationContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
     const animated = await animationContext.newPage();
     animated.on('pageerror', error => errors.push(error.message));
