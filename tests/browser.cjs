@@ -8,7 +8,7 @@ const http = require('node:http');
 const rootDir = path.resolve(__dirname, '..');
 const outputDir = path.resolve(rootDir, '..', 'revision-portafolio', 'validacion-orbita');
 fs.mkdirSync(outputDir, { recursive: true });
-const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const mime = { '.mp3': 'audio/mpeg', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
   const relative = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   const file = path.resolve(rootDir, '.' + (relative === '/' ? '/index.html' : relative));
@@ -202,6 +202,60 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.locator('#evidence-total').textContent(),'8 evidencias');
     report.checks.push('Editor, PDF por lote, vista previa, Drive, rechazo de duplicados y cambios simultáneos, publicación simulada y lectura de ocho mapas');
     // El motor simulado permite terminar o cancelar cada frase de forma determinista.
+    // MP3 reales en el navegador. Registramos los elementos creados, sin reemplazar el decodificador.
+    const clipsPage=await browser.newPage({reducedMotion:'reduce',viewport:{width:1366,height:930}});
+    clipsPage.on('pageerror',error=>errors.push(error.message));
+    await clipsPage.addInitScript(()=>{
+      window.recordings=[];
+      window.Audio=new Proxy(window.Audio,{construct(target,args){
+        const player=Reflect.construct(target,args);
+        window.recordings.push({file:args[0],player});
+        return player;
+      }});
+    });
+    await clipsPage.goto(base);
+    assert.equal(await clipsPage.evaluate(()=>window.recordings.length),0);
+    const click=selector=>clipsPage.locator(selector).click({timeout:4000});
+    async function hear(key,action){
+      const n=await clipsPage.evaluate(()=>window.recordings.length);
+      await action();
+      await clipsPage.waitForFunction(({n,key})=>{
+        const now=window.recordings[n];
+        return now?.file==='./atlas-'+key+'.mp3' && now.player.currentTime>0 && !now.player.paused;
+      },{n,key},{timeout:4200}).catch(()=>assert.fail('No se reprodujo '+key));
+      assert.ok(await clipsPage.evaluate(()=>window.recordings.slice(0,-1).every(c=>c.player.paused)));
+    }
+    await hear('bienvenida',()=>click('#power-on'));
+    for(const key of ['evidencias','documentos','perfil','laboratorio']){
+      await hear(key,()=>click('#nav a[href="#'+key+'"]'));
+    }
+    await click('#lab-steps');
+    for(const key of ['base','extremo','bimodal']){
+      await hear(key,()=>click('[data-example="'+key+'"]'));
+      const steps=await clipsPage.evaluate(k=>window.AtlasVoz.marcas[k],key);
+      // Recorremos el audio continuo a 4x sin depender de solicitudes HTTP de rango.
+      await clipsPage.evaluate(()=>{window.recordings.at(-1).player.playbackRate=4});
+      for(const [i,start] of steps.entries()){
+        await clipsPage.waitForFunction(i=>document.querySelectorAll('#lab-script li')[i]?.classList.contains('current-step'),i,{timeout:4800});
+        const t=await clipsPage.evaluate(()=>window.recordings.at(-1).player.currentTime);
+        assert.ok(t>=start && t<start+1.75,key+' paso '+i+' a los '+t+' s');
+      }
+    }
+    await click('#voice-open');
+    await hear('presentacion',()=>click('#say'));
+    await hear('prueba',()=>clipsPage.locator('#voice-style').selectOption('slow'));
+    assert.equal(await clipsPage.evaluate(()=>window.recordings.at(-1).player.playbackRate),.86);
+    for(const [key,text] of Object.entries({media:'¿Qué es la media?',mediana:'¿Qué es la mediana?',moda:'¿Qué es la moda?',rango:'¿Qué es el rango?',carga:'subir trabajos',mapas:'Ver mapas mentales'})){
+      await hear(key,async()=>{await clipsPage.fill('#question',text);await clipsPage.press('#question','Enter')});
+    }
+    await click('#voice-toggle');
+    await click('#nav a[href="#laboratorio"]');
+    await click('[data-example="base"]');
+    const actual=await clipsPage.evaluate(()=>window.recordings.map(c=>c.file.slice(2)));
+    assert.deepEqual(actual.sort(),Object.values(require('../voz-atlas.js').audios).sort());
+    assert.ok(await clipsPage.evaluate(()=>window.recordings.every(c=>c.player.paused)));
+    await clipsPage.close();
+    report.checks.push('Reproducción de las 16 grabaciones, sincronización del laboratorio, velocidad y silencio');
     const speech = await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',deviceScaleFactor:1.25});
     await speech.addInitScript(()=>{
       const synth=new EventTarget();
@@ -349,7 +403,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await voicePage.evaluate(()=>window.clips[0].stopped),true);
     await press('[data-example="base"]');
     assert.equal(await voicePage.evaluate(()=>window.clips.at(-1).file),'./atlas-base.mp3');
-    await voicePage.evaluate(()=>{const player=window.clips.at(-1);player.duration=20;player.currentTime=19;player.ontimeupdate()});
+    await voicePage.evaluate(()=>{const player=window.clips.at(-1);player.duration=25.89;player.currentTime=23;player.ontimeupdate()});
     assert.ok(await voicePage.locator('#lab-script li:last-child').evaluate(el=>el.classList.contains('current-step')));
     await voicePage.evaluate(()=>window.clips.at(-1).onerror());
     assert.match(await lastLine(),/Análisis completo/);
