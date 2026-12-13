@@ -4,13 +4,6 @@
   const root = document.documentElement;
   const stack = document.querySelector('.device-stack'), device = stack.querySelector('.calculator-device');
   const turner = document.querySelector('.turner');
-  for(let depth=16;depth>0;depth--){
-    const slice=document.createElement('div');
-    slice.setAttribute('aria-hidden','true');
-    slice.className='shell';
-    slice.style.transform='translateZ(-'+depth*.065+'em)';
-    stack.insertBefore(slice,device);
-  }
   let angle=-19, start=null;
   function turn(value){
     angle=Math.max(-57,Math.min(57,value));

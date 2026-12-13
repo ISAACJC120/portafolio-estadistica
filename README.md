@@ -2,14 +2,20 @@
 
 [Entrar al portafolio](https://isaacjc120.github.io/portafolio-estadistica/) · [Publicar evidencias](https://isaacjc120.github.io/portafolio-estadistica/editor.html) · [Guía para ocho mapas mentales](GUIA-EVIDENCIAS.md)
 
-El botón **ON** abre el panel con un acercamiento a la pantalla. Las teclas numéricas sirven para operaciones sencillas. Arrastra la carcasa o usa las flechas para girar el modelo. La calculadora está construida en capas CSS 3D y los gráficos orbitales se proyectan con Canvas. La pausa y la preferencia de movimiento reducido detienen la animación y omiten el zoom.
+El botón **ON** abre el panel con un acercamiento a la pantalla. Las teclas numéricas sirven para operaciones sencillas. Arrastra la carcasa o usa las flechas para girar el modelo. La calculadora gira como una sola superficie en perspectiva. El grosor se dibuja con sombras exteriores detrás de la pantalla y las teclas. La pausa y la preferencia de movimiento reducido detienen la animación y omiten el zoom.
 
 - **Portafolio** reúne nueve apartados con vista previa de PDF, enlaces de Drive, búsqueda y reflexiones.
 - **Laboratorio** incluye media, mediana, moda, frecuencias y un explorador de dispersión.
 - **Documentos** da acceso a la hoja de vida y al certificado de Power BI.
 - **Perfil** presenta al autor y su trayectoria académica.
 
-**Atlas** reconoce consultas breves en español con un clasificador local de intención por similitud de texto y responde con explicaciones preparadas y resultados del laboratorio. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. La voz depende de la síntesis y las voces del dispositivo. El micrófono es opcional y su disponibilidad depende del navegador. El reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
+## Voz de Atlas
+
+Atlas anuncia los cuatro módulos cuando los eliges y explica el procedimiento al seleccionar un ejemplo o pulsar **Analizar datos**. Pulsa **Ver explicación** para seguir cada paso por escrito. Puedes detener la voz con Escape, repetir la explicación o silenciar la narración automática con el altavoz de la barra superior.
+
+En **Atlas** puedes probar las voces españolas de tu navegador y elegir entre los estilos **Asistente grave**, **Natural** y **Pausado**. La selección automática prioriza las voces locales. La voz, el estilo y la preferencia de silencio se conservan en ese navegador. El timbre depende del sistema y de la compatibilidad del motor con los ajustes de tono y ritmo.
+
+Atlas reconoce consultas breves con un clasificador local de intención. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. Algunas voces en línea envían el texto al proveedor para sintetizarlo. El micrófono es opcional y el reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
 
 ## Edición y despliegue
 

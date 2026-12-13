@@ -208,7 +208,11 @@
     let activeExample = "base";
     function seleccionarEjemplo(key) { document.querySelectorAll("[data-example]").forEach(button => button.setAttribute("aria-pressed", String(button.dataset.example === key))); }
     function ocultarError() { error.hidden = true; error.textContent = ""; input.removeAttribute("aria-invalid"); }
+    function avisarAtlas(result, announce) {
+      form.dispatchEvent(new CustomEvent("atlas:resultados", { detail: { result, example: activeExample, announce } }));
+    }
     function limpiar(message) {
+      avisarAtlas(null, false);
       ["mean", "median", "mode", "count", "minimum", "maximum", "range"].forEach(id => { $(id).textContent = "—"; });
       $("distribution").hidden = true; $("frequency-chart").replaceChildren(); $("frequency-table").replaceChildren();
       $("results-status").textContent = message;
@@ -230,7 +234,7 @@
       $("calculation-explanation").textContent = `Media: ${numero(s.suma)} ÷ ${s.n} = ${numero(s.media)}. Mediana: ${median}. ${s.modas.length ? `La frecuencia máxima es ${s.maximaFrecuencia}. ${s.modas.length === 1 ? "Hay una moda" : `Hay ${s.modas.length} modas`}.` : "Sin moda: ningún valor se repite."} Los resultados se muestran con hasta 6 decimales.`;
       $("distribution").hidden = false;
     }
-    function calcular() {
+    function calcular(announce = true) {
       ocultarError();
       try {
         const result = window.Estadistica.resumir(window.Estadistica.parsear(input.value));
@@ -240,6 +244,7 @@
         $("results-status").textContent = `${activeExample ? "Ejemplo didáctico · " : ""}${result.n} ${result.n === 1 ? "dato analizado" : "datos analizados"}. Resultados actualizados.`;
         $("lab-insight").textContent = activeExample ? examples[activeExample].insight : result.n === 1 ? "Con un solo dato, media y mediana coinciden. En este laboratorio solo se considera moda un valor que se repite." : `Los datos van de ${numero(result.minimo)} a ${numero(result.maximo)}. Su rango es ${numero(result.rango)}. Interpreta estas medidas teniendo en cuenta qué representan tus datos.`;
         graficar(result);
+        avisarAtlas(result, announce);
       } catch (e) {
         limpiar("Revisa los datos para obtener resultados."); error.textContent = e.message; error.hidden = false; input.setAttribute("aria-invalid", "true"); input.focus();
       }
@@ -252,7 +257,7 @@
     });
     $("clear-data").addEventListener("click", () => { activeExample = ""; input.value = ""; seleccionarEjemplo(""); ocultarError(); limpiar("Introduce números o selecciona un ejemplo para comenzar."); input.focus(); });
     input.addEventListener("input", () => { activeExample = ""; seleccionarEjemplo(""); ocultarError(); limpiar("Los datos cambiaron. Pulsa Analizar datos para actualizar los resultados."); });
-    calcular();
+    calcular(false);
   }
   // Cada sección comprueba sus puntos de entrada. El archivo de datos no genera HTML arbitrario.
   iniciarNavegacion(); iniciarCurva(); iniciarLaboratorio();

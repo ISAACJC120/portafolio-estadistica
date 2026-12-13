@@ -57,43 +57,193 @@
     carga:'Ve a Portafolio y elige Subir evidencias. Selecciona la sección y añade tus PDF o los enlaces de Drive. Solo el autor puede publicarlos.'
   };
   const routes={inicio:'la calculadora de entrada',panel:'el menú principal',laboratorio:'el laboratorio de estadística',perfil:'el perfil de Isaac',documentos:'la hoja de vida y el certificado',evidencias:'el archivo de evidencias'};
-  let active=null,recognition=null,available=[];
+  const canSpeak=Boolean(synth&&window.SpeechSynthesisUtterance);
+  const toggle=$('voice-toggle'), style=$('voice-style'), source=$('voice-source');
+  const guide=$('lab-guide'), labPlay=$('lab-play'), script=$('lab-script'), steps=$('lab-steps');
+  const intro={
+    evidencias:'Portafolio abierto. Nueve apartados a su disposición.',
+    laboratorio:'Laboratorio en línea. ¿Qué datos analizamos hoy?',
+    documentos:'Documentos listos. Hoja de vida y certificado de Power BI.',
+    perfil:'Perfil de Isaac Chávez. Formación y trayectoria.'
+  };
+  const read=key=>{try{return localStorage.getItem('atlas-'+key)}catch{return null}};
+  function save(key,value){try{localStorage.setItem('atlas-'+key,value)}catch{/* Solo durante esta sesión. */}}
+  let active=null,recognition=null,available=[],analysis=[],muted=read('muted')==='1';
+  let preferred=read('speaker')||'', readingResults=false;
+  const styles={
+    studio:{pitch:.72,rate:.95},
+    natural:{pitch:1,rate:1},
+    slow:{pitch:.86,rate:.84}
+  };
+  if(Object.hasOwn(styles,read('style')))style.value=read('style');
+
+  function updateToggle(){
+    toggle.setAttribute('aria-pressed',String(!muted));
+    toggle.title=muted?'Activar narración automática':'Silenciar a Atlas';
+  }
+  function highlight(index){
+    for(const [i,li] of [...script.children].entries())li.classList.toggle('current-step',i===index);
+  }
+  function indicator(){
+    const playing=Boolean(active), lab=active?.kind==='lab';
+    say.textContent=playing?'Detener':'Escuchar';
+    $('lab-action').textContent=lab?'Detener explicación':'Escuchar a Atlas';
+    dialog.classList.toggle('speaking',playing);
+    open.classList.toggle('speaking',playing);
+    labPlay.classList.toggle('speaking',lab);
+    if(!lab)highlight(-1);
+  }
   function stop(){
-    if(active){active=null;synth.cancel()}
-    say.textContent='Escuchar';dialog.classList.remove('speaking');open.classList.remove('speaking');
+    if(!active)return;
+    active=null;
+    synth.cancel();
+    indicator();
+  }
+  function rank(v){
+    const name=norm(v.name);
+    const male=/\b(pablo|jorge|diego|raul|alvaro|carlos|andres|miguel|juan|manuel|alonso|dami[aá]n|gonzalo|tomas|luis|arturo|sebastian|rodrigo|javier|mateo|lorenzo|alex|martin|emilio|cesar|aaron|david|male)\b/.test(name);
+    const quality=/natural|premium|enhanced|mejorada|neural/.test(name);
+    return (v.localService?100:0)+(male?25:0)+(quality?10:0)+(/^es[-_](EC|MX|CO|US)/i.test(v.lang)?3:0);
+  }
+  function selected(){return available.find(v=>v.voiceURI===preferred)||available[0]}
+  function describe(){
+    const voice=selected();
+    source.textContent=voice ? `${voice.name} · ${voice.localService?'En este dispositivo':'En línea. El proveedor recibe el texto para leerlo.'}`:'Voz en español del navegador';
   }
   function load(){
-    const selected=voices.value;
-    available=synth.getVoices().filter(v=>/^es\b/i.test(v.lang));
-    available.sort((a,b)=>rank(b)-rank(a));
-    function rank(v){return 5*Number(v.localService)+Number(/es-(EC|MX|US|CO)/i.test(v.lang))+3*Number(/Jorge|Pablo|Ra[uú]l|Alvaro|Carlos|Diego|Andres|Miguel|Juan|Manuel|David|Dami[aá]n/i.test(v.name))}
+    available=synth.getVoices().filter(v=>/^es(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));
     voices.length=1;
     for(const v of available)voices.add(new Option(v.name+' · '+v.lang,v.voiceURI));
-    if(available.some(v=>v.voiceURI===selected))voices.value=selected;
-    voices.hidden=available.length===0;
+    if(available.some(v=>v.voiceURI===preferred))voices.value=preferred;
+    voices.hidden=!available.length;
+    describe();
   }
-  function speak(){
-    if(!synth||!window.SpeechSynthesisUtterance)return;
+
+  // Una única locución por turno. Los eventos de un turno cancelado no
+  // pueden reanudarlo, aunque el motor tarde en notificar el final.
+  function speak(text,{kind='answer',manual=false,destination=location.hash}={}){
     stop();
-    const u=new SpeechSynthesisUtterance(answer.textContent);
-    const v=available.find(v=>v.voiceURI===voices.value)||available[0];
-    if(v)u.voice=v;
-    u.lang=v?.lang||'es-EC';u.rate=.99;u.pitch=.83;
-    active=u;say.textContent='Detener';dialog.classList.add('speaking');open.classList.add('speaking');
-    u.onend=u.onerror=event=>{
-      if(active!==u)return;
-      if(event.type==='error')info.textContent='La voz no pudo iniciarse. Prueba otra voz en español o consulta la respuesta escrita.';
-      active=null;stop();
-    };
-    synth.speak(u);
+    if(!canSpeak||(muted&&!manual)||document.hidden)return;
+    if(!available.length)load();
+    const lines=Array.isArray(text)?text:[text];
+    const session={kind,destination,voice:selected(),style:styles[style.value]||styles.studio};
+    active=session;
+    indicator();
+    function finish(error){
+      if(active!==session)return;
+      active=null;indicator();
+      if(error){
+        info.textContent='No se pudo iniciar la lectura. Elige otra voz en español o consulta el texto.';
+        if(kind==='lab')showSteps(true);
+      }
+    }
+    function next(index){
+      if(active!==session)return;
+      if(index===lines.length)return finish(false);
+      if(kind==='lab')highlight(index);
+      const spoken=lines[index].replace(/Power BI/g,'Páuer bi ai').replace(/\bPDF\b/g,'pe de efe')
+        .replace(/-(?=\d)/g,'menos ').replace(/(\d),(\d+)/g,(_,whole,part)=>whole+' coma '+(part.startsWith('0')?part.split('').join(' '):part));
+      const u=new SpeechSynthesisUtterance(spoken);
+      if(session.voice)u.voice=session.voice;
+      u.lang=session.voice?.lang||'es-EC';
+      const lab=kind==='lab';
+      const cadence=style.value==='studio';
+      u.pitch=session.style.pitch+(cadence&&index%2 ? .035 : 0);
+      u.rate=session.style.rate*(lab ? .96 : 1);
+      // Agrupar por idea conserva las pausas y evita una cola larga en móviles.
+      session.utterance=u;
+      u.onend=()=>{if(session.utterance===u)next(index+1)};
+      u.onerror=()=>{if(session.utterance===u)finish(true)};
+      try{synth.speak(u)}catch{finish(true)}
+    }
+    next(0);
   }
-  function reply(text){answer.textContent=text;speak()}
+  function reply(text,options){
+    readingResults=options?.kind==='results';
+    answer.textContent=Array.isArray(text)?text.join(' '):text;
+    speak(text,options);
+  }
+  function showSteps(visible){
+    steps.setAttribute('aria-expanded',String(visible));
+    steps.textContent=visible?'Ocultar explicación':'Ver explicación';
+    script.hidden=!visible;
+  }
+  // Los números provienen del cálculo que produjo las tarjetas, nunca de una
+  // lectura aproximada de sus textos ni de reconvertir la entrada del usuario.
+  const fmt=new Intl.NumberFormat('es-EC',{maximumFractionDigits:6,useGrouping:false});
+  const num=n=>fmt.format(n);
+  function explain(s,example){
+    if(s.n===1)return [
+      `Solo hay un dato, ${num(s.media)}. Por eso la media y la mediana coinciden.`,
+      'El rango es cero. En este laboratorio no hay moda si ningún valor se repite.'
+    ];
+    const mid=Math.floor(s.n/2);
+    const mean=`La suma de los ${s.n} datos es ${num(s.suma)}. Al dividirla entre ${s.n}, obtenemos una media de ${num(s.media)}.`;
+    const median=s.n%2
+      ? `Al ordenar los datos, el valor de la posición ${mid+1} queda justo en el centro. Esa es la mediana, ${num(s.mediana)}.`
+      : `Los dos valores centrales son ${num(s.ordenados[mid-1])} y ${num(s.ordenados[mid])}. Su promedio nos da la mediana, ${num(s.mediana)}.`;
+    const modes=s.modas.length;
+    let mode='Ningún valor se repite, así que no hay moda.';
+    if(modes===1)mode=`La moda es ${num(s.modas[0])}. Aparece ${s.maximaFrecuencia} veces, más que cualquier otro valor.`;
+    if(modes>1)mode=modes<=4
+      ? `Hay ${modes} modas. ${s.modas.slice(0,-1).map(num).join(', ')} y ${num(s.modas.at(-1))} aparecen ${s.maximaFrecuencia} veces cada uno.`
+      : `Hay ${modes} modas, todas con ${s.maximaFrecuencia} apariciones. Puede consultarlas en la tabla de frecuencias.`;
+    if(s.rango===0)return [
+      `Los ${s.n} datos son iguales. Tanto la media como la mediana valen ${num(s.media)}.`,
+      `La moda también es ${num(s.modas[0])}, porque es el único valor que se repite. El rango es cero.`
+    ];
+    if(example==='extremo')return [
+      'Fíjese en el último dato. Al sustituir el 11 por el 41, la suma aumenta en 30.',
+      'Como hay cinco datos, la media sube seis puntos. Pasa de 7 a 13.',
+      'El 6 sigue en el centro de la lista ordenada. La mediana se mantiene en 6, igual que la moda.',
+      'En este caso, la mediana describe mejor el centro del grupo de valores bajos.'
+    ];
+    if(example==='bimodal')return [
+      'Observe las dos barras más largas. Tanto el 2 como el 6 aparecen dos veces. Por eso tenemos dos modas.',
+      'La suma es 20. Al dividir entre cinco obtenemos una media de 4.',
+      'El 4 también ocupa la posición central. Aunque coincide con la media y la mediana, solo aparece una vez.'
+    ];
+    if(example==='base')return [
+      'Análisis completo. Los cinco datos suman 35. Si repartimos ese total en cinco partes iguales, obtenemos una media de 7.',
+      'En la lista ordenada, el tercer dato es 6. Esa es la mediana.',
+      'El 6 también es la moda porque aparece dos veces. Su barra es la más larga.',
+      'Pruebe ahora con el valor extremo. Observe qué le ocurre a la media.'
+    ];
+    return [mean,median,mode,`Al restar el mínimo, ${num(s.minimo)}, del máximo, ${num(s.maximo)}, obtenemos un rango de ${num(s.rango)}.`];
+  }
+  $('stats-form').addEventListener('atlas:resultados',({detail})=>{
+    const {result,example,announce}=detail;
+    if(active?.kind==='lab'||active?.kind==='results'||(active&&document.documentElement.dataset.view==='laboratorio'))stop();
+    analysis=result?explain(result,example):[];
+    if(readingResults)answer.textContent=result?analysis.join(' '):'Los datos cambiaron. Pulse Analizar datos para actualizar la explicación.';
+    script.replaceChildren(...analysis.map(line=>{
+      const li=document.createElement('li');li.textContent=line;return li;
+    }));
+    guide.hidden=!result;
+    if(result&&announce&&document.documentElement.dataset.view==='laboratorio')speak(analysis,{kind:'lab'});
+  });
+  steps.onclick=()=>showSteps(script.hidden);
+  labPlay.onclick=()=>active?.kind==='lab'?stop():speak(analysis,{kind:'lab',manual:true});
+  // Solo al elegir un módulo. La carga inicial, el historial, los filtros
+  // y las teclas de la calculadora nunca activan una narración.
+  document.addEventListener('click',e=>{
+    if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+    const link=e.target.closest('a[href^="#"]');
+    if(!link||link.target==='_blank')return;
+    const route=link.hash.slice(1);
+    if(!Object.hasOwn(intro,route)||document.documentElement.dataset.view===route)return;
+    speak(intro[route],{kind:'intro',destination:link.hash});
+  });
+  window.addEventListener('hashchange',()=>{if(active&&active.destination!==location.hash)stop()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  window.addEventListener('pagehide',stop);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
   function ask(text){
     const intent=classify(text);
     const section=window.PORTAFOLIO.secciones.find(s=>'seccion-'+s.id===intent);
     if(intent==='resultados'){
-      if($('mean').textContent==='—')return reply('Todavía no hay un cálculo válido. Introduce datos en el laboratorio y pulsa Analizar datos.');
-      return reply($('results-status').textContent+' La media es '+$('mean').textContent+', la mediana es '+$('median').textContent+'. '+$('lab-insight').textContent);
+      if(!analysis.length)return reply('Todavía no hay un cálculo válido. Introduzca datos en el laboratorio y pulse Analizar datos.');
+      return reply(analysis,{kind:'results'});
     }
     if(help[intent])return reply(help[intent]);
     const title=section?.nombre||routes[intent];
@@ -102,18 +252,30 @@
       dialog.close('navigate');
       if(location.hash==='#'+intent && section){const target=$(intent);if(target){target.open=true;target.scrollIntoView()}}
       else location.hash=intent;
-      return reply('Abriendo '+title+'.');
+      return reply(intro[intent]||'Abriendo '+title+'.',{destination:'#'+intent});
     }
     const match=[...document.querySelectorAll('.evidence-item h4:first-of-type')].find(h=>[...tokens(h.textContent)].some(t=>tokens(text).has(t)));
     if(match){
       const target=match.closest('details');dialog.close('navigate');target.open=true;location.hash=target.id;
-      return reply('Encontré un trabajo en '+target.querySelector('h3').textContent+'.');
+      return reply('Encontré un trabajo en '+target.querySelector('h3').textContent+'.',{destination:'#'+target.id});
     }
     reply('Puedo abrir tus secciones y explicar la media, mediana, moda y rango. Prueba con «abre el laboratorio» o «ver mapas mentales».');
   }
-  if(synth&&window.SpeechSynthesisUtterance){
+  if(canSpeak){
     synth.addEventListener('voiceschanged',load);load();
-    say.onclick=()=>active?stop():speak();voices.onchange=speak;
+    toggle.hidden=labPlay.hidden=$('voice-options').hidden=false;
+    updateToggle();
+    toggle.onclick=()=>{
+      stop();muted=!muted;save('muted',muted?'1':'0');updateToggle();
+    };
+    say.onclick=()=>{
+      if(active)return stop();
+      if(readingResults&&analysis.length)return speak(analysis,{kind:'results',manual:true});
+      speak(answer.textContent,{manual:true});
+    };
+    function preview(){speak('A su disposición. Sistemas en línea. El laboratorio está listo para el análisis.',{manual:true})}
+    voices.onchange=()=>{preferred=voices.value;save('speaker',preferred);describe();preview()};
+    style.onchange=()=>{save('style',style.value);preview()};
   }else{say.parentElement.hidden=true;info.textContent='La síntesis de voz no está disponible. Puedes consultar las respuestas por escrito.'}
   open.hidden=false;
   open.onclick=()=>{stop();dialog.returnValue='';dialog.showModal();$('question').focus()};

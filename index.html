@@ -10,13 +10,13 @@
   <link rel="preload" href="./grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./experience.css">
-  <link rel="stylesheet" href="./orbita.css">
+  <link rel="stylesheet" href="./orbita.css?v=41">
   <script src="./datos.js" defer></script>
   <script src="./estadistica.js" defer></script>
-  <script src="./app.js" defer></script>
+  <script src="./asistente.js?v=41" defer></script>
+  <script src="./app.js?v=41" defer></script>
   <script src="./experience.js" defer></script>
-  <script defer src="./orbita.js"></script>
-  <script defer src="./asistente.js"></script>
+  <script defer src="./orbita.js?v=41"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -30,7 +30,11 @@
       <a href="#documentos"><span>03</span> Documentos</a>
       <a href="#perfil"><span>04</span> Perfil</a>
     </nav>
-    <div class="header-tools"><button id="voice-open" type="button" aria-label="Abrir asistente Atlas" aria-haspopup="dialog" hidden><span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Atlas</span></button><button class="icon-button" id="motion-toggle" aria-label="Pausar animaciones" aria-pressed="false" title="Pausar animaciones" hidden><span aria-hidden="true">Ⅱ</span></button><button class="icon-button" id="theme-toggle" aria-label="Activar modo claro" title="Activar modo claro" hidden><span aria-hidden="true">◐</span></button></div>
+    <div class="header-tools"><button id="voice-open" type="button" aria-label="Abrir asistente Atlas" aria-haspopup="dialog" hidden><span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Atlas</span></button>
+      <button class="icon-button" id="voice-toggle" type="button" aria-label="Narración automática" aria-pressed="true" title="Silenciar a Atlas" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="sound-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <button class="icon-button" id="motion-toggle" aria-label="Pausar animaciones" aria-pressed="false" title="Pausar animaciones" hidden><span aria-hidden="true">Ⅱ</span></button><button class="icon-button" id="theme-toggle" aria-label="Activar modo claro" title="Activar modo claro" hidden><span aria-hidden="true">◐</span></button></div>
   </div></header>
   <main id="contenido" tabindex="-1">
     <section class="entry-scene" id="inicio" data-view="inicio" aria-labelledby="entry-title">
@@ -89,7 +93,15 @@
     <section class="section lab-section" id="laboratorio" data-view="laboratorio" aria-labelledby="lab-heading"><div class="wrap">
       <div class="section-heading reveal"><p class="eyebrow"><span class="section-index">02 /</span> APRENDER HACIENDO</p><div class="heading-row"><h2 id="lab-heading">Menos memorizar.<br><em>Más experimentar.</em></h2><p>Cambia los datos, descubre patrones y entiende qué hay detrás de cada resultado.</p></div></div>
       <div class="lab-shell reveal"><form id="stats-form" class="lab-input"><div class="panel-heading"><span class="micro">TU MESA DE TRABAJO</span><span class="micro accent">01 — DATOS</span></div><h3>Todo empieza con una pregunta.</h3><p class="lab-prompt">¿Cómo cambia la media cuando aparece un valor extremo?</p><div class="example-buttons" id="example-buttons"><button type="button" data-example="base" aria-pressed="true">Ejemplo base</button><button type="button" data-example="extremo" aria-pressed="false">Con valor extremo</button><button type="button" data-example="bimodal" aria-pressed="false">Dos modas</button></div><label for="data-input">Introduce tus datos</label><textarea id="data-input" rows="3" spellcheck="false" aria-describedby="data-help data-error">4; 6; 6; 8; 11</textarea><p class="input-help" id="data-help">Separa con espacios o punto y coma. Decimales: 2,5 o 2.5. Máximo 2000 valores.</p><p class="error" id="data-error" role="alert" hidden></p><div class="lab-actions"><button type="submit" class="button primary">Analizar datos <span aria-hidden="true">↗</span></button><button type="button" class="button ghost" id="clear-data">Limpiar</button></div><p class="local-note"><span aria-hidden="true">◇</span> El cálculo se realiza en tu navegador.</p></form>
-        <div class="lab-results"><div class="panel-heading"><span class="micro">DE LOS NÚMEROS A LAS IDEAS</span><span class="micro accent">02 — RESULTADOS</span></div><p class="results-status" id="results-status" role="status" aria-live="polite">Activa JavaScript para calcular.</p><div class="metrics"><div class="metric"><span>MEDIA</span><output id="mean" tabindex="0" aria-label="Media">—</output><p>El punto de equilibrio</p></div><div class="metric"><span>MEDIANA</span><output id="median" tabindex="0" aria-label="Mediana">—</output><p>El centro de los datos</p></div><div class="metric"><span>MODA</span><output id="mode" tabindex="0" aria-label="Moda">—</output><p>Lo que más se repite</p></div></div><dl class="mini-metrics"><div><dt>Datos</dt><dd id="count">—</dd></div><div><dt>Mínimo</dt><dd id="minimum">—</dd></div><div><dt>Máximo</dt><dd id="maximum">—</dd></div><div><dt>Rango</dt><dd id="range">—</dd></div></dl><div class="insight"><span aria-hidden="true">↳</span><p id="lab-insight">Prueba el ejemplo base y compáralo con un valor extremo.</p></div></div>
+        <div class="lab-results"><div class="panel-heading"><span class="micro">DE LOS NÚMEROS A LAS IDEAS</span><span class="micro accent">02 — RESULTADOS</span></div><p class="results-status" id="results-status" role="status" aria-live="polite">Activa JavaScript para calcular.</p><div class="metrics"><div class="metric"><span>MEDIA</span><output id="mean" tabindex="0" aria-label="Media">—</output><p>El punto de equilibrio</p></div><div class="metric"><span>MEDIANA</span><output id="median" tabindex="0" aria-label="Mediana">—</output><p>El centro de los datos</p></div><div class="metric"><span>MODA</span><output id="mode" tabindex="0" aria-label="Moda">—</output><p>Lo que más se repite</p></div></div><dl class="mini-metrics"><div><dt>Datos</dt><dd id="count">—</dd></div><div><dt>Mínimo</dt><dd id="minimum">—</dd></div><div><dt>Máximo</dt><dd id="maximum">—</dd></div><div><dt>Rango</dt><dd id="range">—</dd></div></dl><div class="insight"><span aria-hidden="true">↳</span><p id="lab-insight">Prueba el ejemplo base y compáralo con un valor extremo.</p></div>
+          <div class="lab-guide" id="lab-guide" hidden>
+            <div class="guide-row">
+              <button id="lab-play" type="button" hidden><span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="lab-action">Escuchar a Atlas</span></button>
+              <button id="lab-steps" type="button" aria-expanded="false" aria-controls="lab-script">Ver explicación</button>
+            </div>
+            <ol id="lab-script" hidden></ol>
+          </div>
+        </div>
       </div><div class="distribution" id="distribution" hidden><div class="distribution-heading"><div><span class="micro accent">03 — VISUALIZA</span><h3>Así se distribuyen tus datos.</h3></div><p id="chart-note"></p></div><div id="frequency-chart" class="frequency-chart" tabindex="0" role="img" aria-label="Gráfico de frecuencias. Los valores exactos están en la tabla siguiente."></div><details class="table-details"><summary>Ver tabla y procedimiento <span aria-hidden="true">＋</span></summary><p id="calculation-explanation"></p><div class="table-scroll" tabindex="0" role="region" aria-label="Tabla completa de frecuencias"><table><caption>Tabla de frecuencias de los datos introducidos</caption><thead><tr><th scope="col">Valor</th><th scope="col">Frecuencia</th><th scope="col">Porcentaje</th></tr></thead><tbody id="frequency-table"></tbody></table></div></details></div>
       <details class="theory-explorer"><summary>Explorar una distribución normal <span aria-hidden="true">＋</span></summary><div class="theory-content"><div><h3>¿Qué ocurre cuando los datos se dispersan?</h3><p>Mueve el control para cambiar la desviación estándar. La media permanece en cero y el área total de la distribución sigue siendo uno.</p></div>        <figure class="distribution-card" id="hero-visual"><div class="chart-top"><span class="eyebrow">UNA IDEA, MUCHAS POSIBILIDADES</span><span class="chart-symbol" aria-hidden="true">ƒ(x)</span></div><div class="plot-head"><span>Distribución normal</span><span class="mono">μ = 0</span></div>
           <svg id="normal-chart" viewBox="0 0 480 290" role="img" aria-labelledby="normal-title normal-desc"><title id="normal-title">Densidad de una distribución normal</title><desc id="normal-desc">Curva ilustrativa centrada en cero. Al aumentar la desviación estándar, la distribución se ensancha y su pico disminuye. No representa calificaciones.</desc><defs><linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62edfa" stop-opacity=".4"/><stop offset="1" stop-color="#62edfa" stop-opacity="0"/></linearGradient></defs><g class="plot-grid"><path d="M35 40H455M35 100H455M35 160H455M35 220H455M35 265H455M70 20V265M140 20V265M210 20V265M280 20V265M350 20V265M420 20V265"/></g><g id="normal-bars" aria-hidden="true"></g><path id="normal-area" d="M35 265 Q100 265 160 180 Q245 -60 330 180 Q390 265 455 265Z" fill="url(#curve-fill)"/><path id="normal-line" class="normal-line" d="M35 265 Q100 265 160 180 Q245 -60 330 180 Q390 265 455 265"/><path class="mean-line" d="M245 22V265"/><circle class="peak-dot" id="peak-dot" cx="245" cy="44" r="5"/><g class="plot-labels"><text x="35" y="284">−3</text><text x="245" y="284" text-anchor="middle">0</text><text x="455" y="284" text-anchor="end">3</text></g></svg>
@@ -117,8 +129,14 @@
   <dialog id="atlas" aria-labelledby="atlas-name">
     <div class="dialog-bar"><h2 id="atlas-name">Atlas</h2><button type="button" class="close-dialog" aria-label="Cerrar asistente">×</button></div>
     <div class="orbit-core" aria-hidden="true"><i></i><i></i><i></i></div>
-    <p id="atlas-answer" role="status">Soy Atlas, tu guía. Puedo abrir un apartado, buscar trabajos o explicarte los resultados del laboratorio.</p>
+    <p id="atlas-answer" role="status">Soy Atlas. Puedo abrir el portafolio, localizar un trabajo o explicar los cálculos del laboratorio.</p>
     <div class="voice-actions"><button id="say">Escuchar</button><select id="speaker" aria-label="Voz de Atlas"><option value="">Voz automática</option></select></div>
+    <div id="voice-options" hidden>
+      <label for="voice-style">Estilo de voz</label>
+      <select id="voice-style"><option value="studio">Asistente grave</option><option value="natural">Natural</option><option value="slow">Pausado</option></select>
+      <p id="voice-source"></p>
+      <p>El altavoz de la barra superior activa o silencia la narración de los apartados y del laboratorio.</p>
+    </div>
     <div class="questions"><button>Ver mapas mentales</button><button>¿Qué es la mediana?</button><button>Leer resultados</button></div>
     <form id="ask"><label class="sr-only" for="question">Pregunta a Atlas</label><input id="question" maxlength="160" placeholder="Pregunta o escribe un comando" required autocomplete="off"><button type="submit" aria-label="Enviar pregunta">↑</button></form>
     <button type="button" class="listen" id="listen" hidden>Usar micrófono</button>
