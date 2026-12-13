@@ -1,0 +1,234 @@
+const { chromium } = require('playwright');
+const { AxeBuilder } = require('@axe-core/playwright');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const fs = require('node:fs');
+const http = require('node:http');
+
+const rootDir = path.resolve(__dirname, '..');
+const outputDir = path.resolve(rootDir, '..', 'revision-portafolio', 'validacion-orbita');
+fs.mkdirSync(outputDir, { recursive: true });
+const mime = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const server = http.createServer((req, res) => {
+  const relative = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  const file = path.resolve(rootDir, '.' + (relative === '/' ? '/index.html' : relative));
+  if (!file.startsWith(rootDir + path.sep)) { res.writeHead(403); res.end(); return; }
+  fs.readFile(file, (error, data) => { if (error) { res.writeHead(404); res.end(); return; } res.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream' }); res.end(data); });
+});
+
+(async () => {
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  let browser;
+  const report = { checks: [], accessibility: [] };
+  const errors = [], failed = [];
+  try {
+    browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('response', response => { if (response.status() >= 400) failed.push(`${response.status()} ${response.url()}`); });
+    async function navigate(view) {
+      await page.evaluate(hash => { location.hash = hash; }, view);
+      await page.locator(`html[data-view="${view}"]`).waitFor();
+      assert.equal(await page.locator('main [data-view]:visible').count(), 1, 'Solo un apartado visible');
+    }
+    async function audit(name) {
+      const a = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+      report.accessibility.push({ view: name, violations: a.violations.map(v => ({ id: v.id, impact: v.impact, nodes: v.nodes.map(n => n.target) })) });
+    }
+    async function capture(name, fullPage = false) {
+      await page.evaluate(() => { document.activeElement.blur(); window.scrollTo(0, 0); });
+      await page.screenshot({ path: path.join(outputDir, name), fullPage });
+    }
+    await page.goto(base); await page.waitForLoadState('networkidle');
+    assert.equal(await page.locator('html').getAttribute('data-view'), 'inicio');
+    assert.equal(await page.locator('#workspace').isVisible(), false);
+    await audit('entrada-oscura'); await capture('entrada-escritorio.png');
+    for(const key of ['8','×','9','=']) await page.locator('.number-keys').getByText(key,{exact:true}).click();
+    assert.equal(await page.locator('#reading').textContent(),'72');
+    await page.locator('#reset-calc').click();
+    await page.locator('#voice-open').click();
+    await page.locator('#question').fill('¿Qué es la mediana?');
+    await page.locator('#question').press('Enter');
+    assert.match(await page.locator('#atlas-answer').textContent(),/valor central/);
+    await page.keyboard.press('Escape');
+    await page.locator('#power-on').click();
+    await page.locator('html[data-view="panel"]').waitFor();
+    assert.equal(await page.locator('.zoom-portal').count(), 0, 'Movimiento reducido salta el zoom');
+    assert.equal(await page.locator('.module-key').count(), 4);
+    assert.equal(await page.locator('#panel-title').evaluate(el => el === document.activeElement), true);
+    assert.equal(await page.locator('#laboratorio').isVisible(), false);
+    await audit('menu-oscuro'); await capture('menu-escritorio.png');
+    report.checks.push('ON, cuatro módulos independientes, movimiento reducido y foco en el título');
+
+    await page.locator('.module-key[href="#laboratorio"]').click();
+    await page.locator('html[data-view="laboratorio"]').waitFor();
+    assert.equal(await page.locator('#mean').textContent(), '7');
+    await page.locator('.theory-explorer > summary').click();
+    await page.locator('#sigma').fill('1.5'); await page.locator('#sigma').dispatchEvent('input');
+    assert.equal(await page.locator('#sigma-value').textContent(), 'σ = 1,50');
+    await page.locator('.theory-explorer > summary').click();
+    await page.locator('[data-example="extremo"]').click();
+    assert.equal(await page.locator('#mean').textContent(), '13'); assert.equal(await page.locator('#median').textContent(), '6');
+    await page.locator('[data-example="bimodal"]').click(); assert.equal(await page.locator('#mode').textContent(), '2 · 6');
+    await page.locator('#data-input').fill('1; 2; hola');
+    assert.equal(await page.locator('#mean').textContent(), '—');
+    await page.locator('#stats-form button[type="submit"]').click();
+    assert.equal(await page.locator('#data-input').getAttribute('aria-invalid'), 'true');
+    assert.equal(await page.locator('#distribution').isVisible(), false);
+    await page.locator('#data-input').fill('2,5; 3,5; 4'); await page.locator('#stats-form button[type="submit"]').click();
+    assert.equal(await page.locator('#median').textContent(), '3,5');
+    await page.locator('#nav a[href="#documentos"]').click();
+    await page.locator('html[data-view="documentos"]').waitFor();
+    await page.goBack(); await page.locator('html[data-view="laboratorio"]').waitFor();
+    assert.equal(await page.locator('#data-input').inputValue(), '2,5; 3,5; 4');
+    assert.equal(await page.locator('#median').textContent(), '3,5');
+    await page.goForward(); await page.locator('html[data-view="documentos"]').waitFor();
+    await audit('documentos-oscuros'); await capture('documentos-escritorio.png');
+    assert.equal(await page.locator('.document-link').count(), 2);
+    assert.ok((await page.locator('#certificate-link').getAttribute('href')).includes('1VCEN4g-Rso3xqHl7Y8VoDvK5FZIxfyoo'));
+    await navigate('laboratorio');
+    await page.locator('#data-input').fill(Array.from({ length: 35 }, (_, i) => i).join(';')); await page.locator('#stats-form button[type="submit"]').click();
+    assert.equal(await page.locator('.bar-row').count(), 30); assert.equal(await page.locator('#frequency-table tr').count(), 35);
+    await page.locator('[data-example="base"]').click();
+    await page.locator('.table-details summary').click();
+    await audit('laboratorio-oscuro'); await capture('laboratorio-escritorio.png', true);
+    report.checks.push('Laboratorio, curvas, errores, navegación atrás/adelante y conservación de datos; enlaces originales');
+
+    await navigate('evidencias');
+    assert.equal(await page.locator('.collection').count(), 9);
+    assert.equal(await page.locator('#evidence-total').textContent(), '0 evidencias');
+    await audit('portafolio-oscuro');await capture('evidencias.png',true);
+    await page.goto(base + '/#seccion-glosario');
+    await page.locator('html[data-view="evidencias"]').waitFor();
+    assert.equal(await page.locator('#seccion-glosario').getAttribute('open'), '');
+    await navigate('perfil');
+    await page.locator('.portrait-frame img').evaluate(img => img.decode());
+    await audit('perfil-oscuro');
+    report.checks.push('Nueve secciones reales, enlace directo al glosario y fotografía del perfil');
+
+    await page.locator('#theme-toggle').click();
+    for (const view of ['inicio', 'panel', 'laboratorio', 'evidencias', 'documentos', 'perfil']) {
+      await navigate(view); await audit(`${view}-claro`);
+    }
+    await page.reload(); assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
+    await page.locator('#theme-toggle').click();
+    for (const width of [320, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const view of ['inicio', 'panel', 'laboratorio', 'evidencias', 'documentos', 'perfil']) {
+        await navigate(view);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+        assert.equal(overflow, false, `Desbordamiento de ${view} a ${width}px`);
+      }
+    }
+    report.checks.push('Temas persistentes y seis pantallas sin desbordamiento entre 320 y 1440 px');
+    await page.setViewportSize({ width: 390, height: 844 }); await navigate('inicio');
+    await capture('entrada-movil.png', true);
+    await page.locator('#power-on').click(); await page.locator('html[data-view="panel"]').waitFor();
+    await capture('menu-movil.png', true); await audit('menu-movil');
+    await page.locator('#menu-toggle').click(); assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'true');
+    await page.keyboard.press('Escape'); assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'false');
+    await page.locator('#menu-toggle').click(); await page.locator('#nav a[href="#documentos"]').click();
+    await page.locator('html[data-view="documentos"]').waitFor();
+    assert.equal(await page.locator('#menu-toggle').getAttribute('aria-expanded'), 'false');
+    report.checks.push('Menú móvil, Escape y cierre al cambiar de apartado');
+
+    await page.route('**/datos.js', route => route.fulfill({ contentType: 'application/javascript', body: fs.readFileSync(path.join(rootDir, 'datos.js'), 'utf8') + '\nwindow.PORTAFOLIO.evidencias = [{seccion:"deberes", titulo:"Álgebra y frecuencias", numero:"01", url:"https://example.org/evidencia.pdf", reflexion:"Reflexión de prueba"},{seccion:"glosario",titulo:"<img src=x onerror=alert(1)>",url:"javascript:alert(1)"}];' }));
+    await page.goto(base + '/#evidencias'); await page.reload(); await page.locator('#evidence-search').fill('algebra');
+    assert.equal(await page.locator('.collection').count(), 1); assert.equal(await page.locator('.evidence-item').count(), 1);
+    await page.locator('#reset-filters').click(); await page.locator('#section-filter').selectOption('glosario');
+    assert.equal(await page.locator('.evidence-item img').count(), 0); assert.equal(await page.locator('.evidence-item a').count(), 0);
+    await page.locator('#evidence-search').fill('inexistente'); assert.equal(await page.locator('.collection').count(), 0);
+    await page.unroute('**/datos.js');
+    report.checks.push('Filtros, búsqueda sin tildes y rechazo de HTML/URL ejecutables');
+
+    // Sin llamadas reales a GitHub, ni documentos ni credenciales del usuario.
+    let published, blobs=0, headUpdates=0, stale=true;
+    const apiRoot='https://api.github.com/repos/ISAACJC120/portafolio-estadistica';
+    await page.route('https://api.github.com/**', async route=>{
+      const req=route.request(), url=req.url().slice(apiRoot.length);
+      const reply=json=>route.fulfill({json,headers:{'Access-Control-Allow-Origin':base}});
+      if(url==='/git/ref/heads/main')return reply({object:{sha:'parent'}});
+      if(url==='/git/commits/parent')return reply({tree:{sha:'base'}});
+      if(url==='/contents/archivo.json?ref=parent')return reply({encoding:'base64',content:Buffer.from(stale?'{}':fs.readFileSync(path.join(rootDir,'archivo.json'))).toString('base64')});
+      const data=req.postDataJSON();
+      if(url==='/git/blobs'){
+        assert.match(data.content,/^JVBERi/);return reply({sha:'blob'+(++blobs)});
+      }
+      if(url==='/git/trees'){
+        assert.equal(data.base_tree,'base');assert.equal(data.tree.length,9);
+        published=JSON.parse(data.tree.find(e=>e.path==='archivo.json').content);
+        assert.equal(published.evidencias.length,8);
+        for(const entry of published.evidencias)assert.ok(data.tree.some(blob=>blob.path===entry.pdf));
+        return reply({sha:'tree'});
+      }
+      if(url==='/git/commits'){assert.deepEqual(data.parents,['parent']);return reply({sha:'final'})}
+      if(url==='/git/refs/heads/main'){assert.equal(req.method(),'PATCH');assert.deepEqual(data,{sha:'final',force:false});headUpdates++;return reply({})}
+      await route.abort();
+    });
+    await page.goto(base+'/editor.html?seccion=mapas-mentales');
+    await page.locator('#group:enabled').waitFor();
+    assert.equal(await page.locator('#group').inputValue(),'mapas-mentales');
+    await page.setViewportSize({width:1280,height:900});await capture('editor.png');await audit('editor');
+    const pdf=await page.pdf();
+    const selection=Array.from({length:8},(_,i)=>({name:'Mapa_'+(i+1)+'.pdf',mimeType:'application/pdf',buffer:pdf}));
+    await page.locator('#files').setInputFiles([...selection,selection[0],{name:'invalido.pdf',mimeType:'application/pdf',buffer:Buffer.from('sin PDF')}]);
+    await page.locator('#counter').getByText(/8 trabajos nuevos.*2 omitidos/).waitFor({timeout:4000});
+    assert.equal(await page.locator('#rows article').count(),8);
+    await page.locator('.preview').first().click();assert.equal(await page.locator('dialog').isVisible(),true);
+    await page.locator('#close').click();
+    const drive=page.locator('[data-field=url]').first();
+    await drive.fill('https://drive.google.com/file/d/ejemplo/view');
+    await page.locator('#reflection').fill('Reflexión de prueba.');
+    await page.locator('#group').selectOption('deberes');
+    assert.equal(await page.locator('#rows article:visible').count(),0);
+    await page.locator('#group').selectOption('mapas-mentales');
+    await page.setViewportSize({width:360,height:800});
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth),false);
+    await page.locator('#access').fill('github_pat_simulado');
+    await page.locator('#approve').check();
+    await page.locator('#send').click();
+    await page.getByText(/El archivo cambió/).waitFor({timeout:5000});
+    assert.equal(blobs,0);assert.equal(await page.locator('#access').inputValue(),'');
+    stale=false;await page.locator('#access').fill('github_pat_simulado');await page.locator('#send').click();
+    await page.locator('#result').waitFor({timeout:6000});
+    assert.equal(blobs,8);assert.equal(headUpdates,1);assert.ok(!JSON.stringify(published).includes('github_pat_'));
+    await page.route('**/archivo.json',route=>route.fulfill({json:published}));
+    await page.goto(base+'/#seccion-mapas-mentales');
+    await page.locator('#seccion-mapas-mentales[open]').waitFor();
+    assert.equal(await page.locator('.evidence-item button').count(),8);
+    assert.equal(await page.locator('.evidence-item a').count(),1);
+    assert.equal(await page.locator('#evidence-total').textContent(),'8 evidencias');
+    report.checks.push('Editor, PDF por lote, vista previa, Drive, rechazo de duplicados y cambios simultáneos, publicación simulada y lectura de ocho mapas');
+    const animationContext = await browser.newContext({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'no-preference' });
+    const animated = await animationContext.newPage();
+    animated.on('pageerror', error => errors.push(error.message));
+    await animated.goto(base);
+    await animated.locator('#power-on').click();
+    await animated.locator('.zoom-portal').waitFor({ state: 'attached' });
+    await animated.locator('html[data-view="panel"]').waitFor();
+    await animated.locator('.zoom-portal').waitFor({ state: 'detached' });
+    assert.equal(await animated.locator('#panel').isVisible(), true);
+    await animated.goto(base + '/#inicio');
+    await animated.locator('#power-on').click();
+    await animated.keyboard.press('Escape');
+    assert.equal(await animated.locator('.zoom-portal').count(), 0);
+    assert.equal(await animated.locator('html').getAttribute('data-view'), 'inicio');
+    await animated.locator('#motion-toggle').click();
+    await animated.locator('#power-on').click(); await animated.locator('html[data-view="panel"]').waitFor();
+    assert.equal(await animated.locator('.zoom-portal').count(), 0);
+    await animated.reload(); assert.equal(await animated.locator('html').getAttribute('data-motion'), 'off');
+    report.checks.push('Zoom real, limpieza al terminar, cancelación con Escape y pausa persistente');
+    await animationContext.close();
+
+    const nojs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+    await nojs.goto(base); assert.equal(await nojs.locator('#cv-link').isVisible(), true); assert.equal(await nojs.locator('#nav a').first().isVisible(), true);
+    await nojs.close();
+    assert.deepEqual(errors, []); assert.deepEqual(failed, []);
+    report.checks.push('Sin errores JavaScript ni recursos fallidos; accesos disponibles sin JavaScript');
+    fs.writeFileSync(path.join(outputDir, 'informe-pruebas.json'), JSON.stringify(report, null, 2));
+    console.log(JSON.stringify(report, null, 2));
+    assert.equal(report.accessibility.flatMap(a => a.violations).length, 0, 'Revisar accesibilidad automática');
+  } finally { if (browser) await browser.close(); server.close(); }
+})().catch(error => { console.error(error); process.exitCode = 1; });
