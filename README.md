@@ -9,11 +9,21 @@ El botón **ON** abre el panel con un acercamiento a la pantalla. Las teclas num
 - **Documentos** da acceso a la hoja de vida y al certificado de Power BI.
 - **Perfil** presenta al autor y su trayectoria académica.
 
+## Lectura y navegación
+
+En el panel y en cada sección, **A+** amplía los textos un 15 %. Pulsa **A−** para volver al tamaño habitual. El navegador recuerda la elección. Para regresar al inicio usa **Volver a la calculadora**. Puedes omitir el encendido con **Ir al menú** o desactivar las animaciones con la pausa de la barra superior.
+
 ## Voz de Atlas
 
-Atlas anuncia los cuatro módulos cuando los eliges y explica el procedimiento al seleccionar un ejemplo o pulsar **Analizar datos**. Pulsa **Ver explicación** para seguir cada paso por escrito. Puedes detener la voz con Escape, repetir la explicación o silenciar la narración automática con el altavoz de la barra superior.
+Atlas te da la bienvenida al pulsar **ON** o **Encender**. Anuncia los cuatro módulos cuando los eliges y explica el procedimiento al seleccionar un ejemplo o pulsar **Analizar datos**. Pulsa **Ver explicación** para seguir cada paso por escrito. Puedes detener la voz con Escape, repetir la explicación o silenciar la narración automática con el altavoz de la barra superior.
 
 En **Atlas** puedes probar las voces españolas de tu navegador y elegir entre los estilos **Asistente grave**, **Natural** y **Pausado**. La selección automática prioriza las voces locales. La voz, el estilo y la preferencia de silencio se conservan en ese navegador. El timbre depende del sistema y de la compatibilidad del motor con los ajustes de tono y ritmo.
+
+### Grabaciones opcionales
+
+`voz-atlas.js` reúne los guiones del saludo, las cuatro secciones, los tres ejemplos del laboratorio, la presentación y la prueba de voz. La selección automática reproduce las grabaciones disponibles y usa la síntesis del navegador para los demás textos, incluidos los cálculos personalizados. Si prefieres una voz concreta del navegador, elígela en Atlas.
+
+Para instalar una locución autorizada de Fish Audio, genera el texto completo de una entrada de `frases`, revisa la pronunciación y guarda el MP3 en la raíz del sitio. Por ejemplo, registra `bienvenida: "atlas-bienvenida.mp3"` dentro de `audios`. Una entrada sin archivo registrado funciona con la voz del navegador. El sitio reproduce archivos estáticos sin claves ni solicitudes a Fish Audio. El resaltado durante un MP3 se estima a partir de la longitud de cada frase.
 
 Atlas reconoce consultas breves con un clasificador local de intención. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. Algunas voces en línea envían el texto al proveedor para sintetizarlo. El micrófono es opcional y el reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
 

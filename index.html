@@ -8,14 +8,15 @@
   <title>Calculadora de ideas — Isaac Chávez</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./experience.css">
-  <link rel="stylesheet" href="./orbita.css?v=41">
+  <link rel="stylesheet" href="./styles.css?v=42">
+  <link rel="stylesheet" href="./experience.css?v=42">
+  <link rel="stylesheet" href="./orbita.css?v=42">
   <script src="./datos.js" defer></script>
   <script src="./estadistica.js" defer></script>
-  <script src="./asistente.js?v=41" defer></script>
+  <script src="./voz-atlas.js?v=42" defer></script>
+  <script src="./asistente.js?v=42" defer></script>
   <script src="./app.js?v=41" defer></script>
-  <script src="./experience.js" defer></script>
+  <script src="./experience.js?v=42" defer></script>
   <script defer src="./orbita.js?v=41"></script>
 </head>
 <body>
@@ -69,11 +70,32 @@
       </div>
       <div class="wrap entry-bottom"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg> Universidad Central del Ecuador</span><span>Cuarto semestre <b>✦</b> 2026 — 2027</span></div>
     </section>
+    <template id="boot-signal">
+      <div class="zoom-portal" aria-hidden="true" inert>
+        <div class="signal-orbit"></div>
+        <svg class="signal-chart" viewBox="0 0 1200 360" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="signal-gradient" x1="0" x2="1">
+              <stop stop-color="#59eaff" stop-opacity="0"/><stop offset=".2" stop-color="#59eaff"/>
+              <stop offset=".5" stop-color="#cbbaff"/><stop offset=".8" stop-color="#ff95d8"/><stop offset="1" stop-color="#ff95d8" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path pathLength="1" d="M0 236H288C490 236 489 57 600 57S710 236 912 236H1200"/>
+          <path pathLength="1" d="M0 236H260C435 236 470 111 600 111S763 236 940 236H1200"/>
+        </svg>
+        <div class="signal-logo"><i></i><i></i><i></i></div>
+      </div>
+    </template>
     <div class="workspace" id="workspace">
       <div class="workspace-frame">
         <div class="frame-top" aria-hidden="true"><span>IC. / STAT–04</span><span>PORTAFOLIO</span><span class="system-led"></span></div>
         <div class="workspace-screen">
-          <div class="screen-status"><a href="#panel" class="back-panel" aria-label="Volver al menú principal">← MENÚ</a><span id="screen-label">MENÚ PRINCIPAL</span><span class="screen-online"><i></i> EN LÍNEA</span></div>
+          <div class="screen-status">
+            <a href="#panel" class="back-panel" aria-label="Volver al menú principal"><span aria-hidden="true">←</span> Menú</a>
+            <a href="#inicio" class="back-start"><span aria-hidden="true">←</span> Volver a la calculadora</a>
+            <span id="screen-label">MENÚ PRINCIPAL</span>
+            <button id="type-size" type="button" aria-pressed="false" title="Ampliar texto" aria-label="Texto grande" hidden>A+</button>
+          </div>
           <section class="panel-view" id="panel" data-view="panel" aria-labelledby="panel-title">
             <div class="panel-welcome"><p class="eyebrow">HOLA, SOY ISAAC CHÁVEZ.</p><h2 id="panel-title">¿Qué quieres <br><em>explorar hoy?</em></h2><p>Elige un espacio. Sigue tu curiosidad.</p></div>
             <nav class="module-grid" aria-label="Espacios del portafolio">
@@ -117,7 +139,7 @@
 </div>        </div>
         <div class="frame-bottom" aria-hidden="true"><span>ESTADÍSTICA / EDUCACIÓN</span><span>IC — 04</span></div>
       </div>
-      <div class="workspace-off"><a href="#inicio">⏻ Volver a la calculadora</a><span id="periodo">Período académico 2026–2027</span></div>
+      <div class="workspace-off"><a href="#inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0"/></svg>Volver a la calculadora</a><span id="periodo">Período académico 2026–2027</span></div>
     </div>
   </main>
   <footer class="site-footer"><div class="wrap footer-inner"><p><strong>IC.</strong> Isaac Chávez <span>© <span id="year">2026</span></span></p><span class="footer-caption">HECHO CON CURIOSIDAD Y UN POCO DE ESTADÍSTICA.</span><a href="https://github.com/ISAACJC120" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></footer>

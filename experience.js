@@ -22,11 +22,11 @@
     if (!boot) return;
     const active = boot;
     boot = null;
-    active.animation?.cancel();
+    for(const animation of active.animations)animation.cancel();
     active.portal?.remove();
     root.classList.remove("is-booting");
     power.removeAttribute("aria-busy");
-    document.getElementById("lcd-message").innerHTML = "PULSA ON PARA ENTRAR";
+    document.getElementById("lcd-message").textContent = "PULSA ON PARA ENTRAR";
   }
   function showRoute(initial = false) {
     cancelBoot();
@@ -58,48 +58,75 @@
     }
   }
   async function encender(event) {
-    // Conserva abrir en otra pestaña y las acciones normales del enlace.
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button > 0) return;
     event.preventDefault();
     if (boot) return;
+    document.dispatchEvent(new Event("atlas:encender"));
     if (reduced.matches || root.dataset.motion === "off" || typeof lcd.animate !== "function") {
       location.hash = "panel";
       return;
     }
-    power.setAttribute("aria-busy", "true");
-    root.classList.add("is-booting");
-    document.getElementById("lcd-message").textContent = "INICIANDO SISTEMA…";
-    const rect = lcd.getBoundingClientRect();
-    const portal = document.createElement("div");
-    portal.className = "zoom-portal";
-    portal.setAttribute("aria-hidden", "true");
-    portal.inert = true;
-    portal.append(lcd.cloneNode(true));
-    portal.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-    Object.assign(portal.style, { left: `${rect.left}px`, top: `${rect.top}px`, width: `${rect.width}px`, height: `${rect.height}px` });
-    document.body.append(portal);
-    const scale = Math.max(window.innerWidth / rect.width, window.innerHeight / rect.height) * 1.03;
-    const dx = (window.innerWidth - rect.width * scale) / 2 - rect.left;
-    const dy = (window.innerHeight - rect.height * scale) / 2 - rect.top;
-    const transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
-    const animation = portal.animate([
-      { transform: "translate(0, 0) scale(1)", opacity: 1, offset: 0 },
-      { transform, opacity: 1, offset: 1 }
-    ], { duration: 650, easing: "cubic-bezier(.65,0,.2,1)", fill: "forwards" });
-    const active = { portal, animation };
+    const portal = document.getElementById("boot-signal").content.firstElementChild.cloneNode(true);
+    const stack = document.querySelector(".device-stack");
+    const active = { portal, animations: [] };
     boot = active;
+    const animate = (element, frames, duration, easing, delay = 0) => {
+      const animation = element.animate(frames, { duration, delay, easing, fill: "both" });
+      active.animations.push(animation);
+      return animation;
+    };
+    const smooth = "cubic-bezier(.24,.8,.22,1)";
+    const push = "cubic-bezier(.55,.03,.24,.99)";
     try {
-      await animation.finished;
+      power.setAttribute("aria-busy","true");
+      root.classList.add("is-booting");
+      document.getElementById("lcd-message").textContent = "INICIANDO…";
+      document.body.append(portal);
+      const origin = getComputedStyle(stack).transform;
+      await animate(stack, [{transform:origin},{transform:"translateY(-4px) scale(1.04)"}], 235, smooth).finished;
       if (boot !== active) return;
-      // El menú aparece detrás de la pantalla ampliada antes de desvanecerla.
-      boot = null;
-      root.classList.remove("is-booting");
-      power.removeAttribute("aria-busy");
-      document.getElementById("lcd-message").innerHTML = "PULSA ON PARA ENTRAR";
-      location.hash = "panel";
-      await portal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished;
-      portal.remove();
-    } catch { /* Escape, navegación o movimiento reducido cancelan sin dejar capas. */ }
+      const screen = lcd.getBoundingClientRect();
+      const device = stack.getBoundingClientRect();
+      const w = window.innerWidth, h = window.innerHeight;
+      const dx = w/2 - (screen.left + screen.width/2);
+      const dy = h/2 - (screen.top + screen.height/2);
+      const scale = Math.max(w/screen.width,h/screen.height)*1.05;
+      // El punto de fuga es el centro de la pantalla, también si hay desplazamiento vertical.
+      const x = device.left + device.width/2 - screen.left - screen.width/2;
+      const y = device.top + device.height/2 - screen.top - screen.height/2;
+      const end = `translate(${dx+x*(scale-1)}px,${dy+y*(scale-1)-4}px) scale(${scale*1.04})`;
+      animate(stack,[{transform:"translateY(-4px) scale(1.04)"},{transform:end}],555,push);
+      const crop = `inset(${screen.top}px ${w-screen.right}px ${h-screen.bottom}px ${screen.left}px round 12px)`;
+      animate(portal.querySelector(".signal-orbit"),[
+        {transform:"rotate(-68deg) scale(.15,.1)",opacity:0},
+        {transform:"rotate(-20deg) scale(1.25,.62)",opacity:1}
+      ],590,smooth,155);
+      portal.querySelectorAll("path").forEach((line,i)=>{
+        animate(line,[{strokeDashoffset:1},{strokeDashoffset:0}],460,smooth,205+i*55);
+      });
+      portal.querySelectorAll(".signal-logo i").forEach((bar,i)=>{
+        animate(bar,[{transform:"scaleY(.05)",opacity:0},{transform:"scaleY(1)",opacity:1}],285,smooth,295+i*55);
+      });
+      await animate(portal,[
+        {clipPath:crop,opacity:0,offset:0},
+        {clipPath:crop,opacity:.15,offset:.035},
+        {clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1,offset:1}
+      ],540,push).finished;
+      if(boot!==active)return;
+      await animate(portal,[{transform:"scale(1)"},{transform:"scale(1.07)"}],155,smooth).finished;
+      if(boot!==active)return;
+      // El velo sale mientras entran las tarjetas. Nunca captura el foco ni bloquea un clic.
+      active.animations=active.animations.filter(a=>a.effect.target===stack);
+      active.portal=null;
+      cancelBoot();
+      location.hash="panel";
+      try{
+        await portal.animate([{opacity:1,transform:"scale(1.07)"},{opacity:0,transform:"scale(1.25)"}],
+          {duration:245,easing:"ease-out",fill:"both"}).finished;
+      }finally{portal.remove()}
+    }catch{
+      if(boot===active){cancelBoot();location.hash="panel"}
+    }
   }
   document.getElementById("launch").addEventListener("click", encender);
   power.addEventListener("click", encender);
@@ -114,5 +141,18 @@
     if (boot && (root.dataset.motion === "off" || reduced.matches)) { cancelBoot(); location.hash = "panel"; }
   });
   motionObserver.observe(root, { attributes: true, attributeFilter: ["data-motion"] });
+  const typeSize = document.getElementById("type-size");
+  function lectura(grande) {
+    root.dataset.lectura = grande ? "grande" : "normal";
+    typeSize.setAttribute("aria-pressed", String(grande));
+    typeSize.textContent = grande ? "A−" : "A+";
+    typeSize.title = grande ? "Restaurar tamaño del texto" : "Ampliar texto";
+  }
+  typeSize.hidden = false;
+  try { lectura(localStorage.getItem("ic-lectura") === "grande"); } catch { lectura(false); }
+  typeSize.onclick = () => {
+    lectura(root.dataset.lectura !== "grande");
+    try { localStorage.setItem("ic-lectura", root.dataset.lectura); } catch { /* sigue activo en esta pestaña */ }
+  };
   showRoute(true);
 })();

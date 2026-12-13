@@ -60,12 +60,9 @@
   const canSpeak=Boolean(synth&&window.SpeechSynthesisUtterance);
   const toggle=$('voice-toggle'), style=$('voice-style'), source=$('voice-source');
   const guide=$('lab-guide'), labPlay=$('lab-play'), script=$('lab-script'), steps=$('lab-steps');
-  const intro={
-    evidencias:'Portafolio abierto. Nueve apartados a su disposición.',
-    laboratorio:'Laboratorio en línea. ¿Qué datos analizamos hoy?',
-    documentos:'Documentos listos. Hoja de vida y certificado de Power BI.',
-    perfil:'Perfil de Isaac Chávez. Formación y trayectoria.'
-  };
+  const {frases,audios}=window.AtlasVoz;
+  const intro=Object.fromEntries(['evidencias','laboratorio','documentos','perfil'].map(key=>[key,frases[key][0]]));
+  const hasClips=Object.keys(audios).length>0 && typeof Audio==='function';
   const read=key=>{try{return localStorage.getItem('atlas-'+key)}catch{return null}};
   function save(key,value){try{localStorage.setItem('atlas-'+key,value)}catch{/* Solo durante esta sesión. */}}
   let active=null,recognition=null,available=[],analysis=[],muted=read('muted')==='1';
@@ -93,11 +90,59 @@
     labPlay.classList.toggle('speaking',lab);
     if(!lab)highlight(-1);
   }
+  function releaseAudio(session){
+    clearTimeout(session.timeout);
+    const player=session.player;
+    if(!player)return;
+    session.player=null;
+    player.onplaying=player.ontimeupdate=player.onerror=player.onended=null;
+    player.pause();
+    player.removeAttribute('src');
+    player.load();
+  }
   function stop(){
     if(!active)return;
+    const session=active;
     active=null;
-    synth.cancel();
+    releaseAudio(session);
+    if(session.utterance)synth.cancel();
     indicator();
+  }
+  // Solo los textos completos del catálogo pueden reproducir una grabación.
+  // Ninguna cifra introducida por el visitante se envía a Fish Audio.
+  function recording(lines){
+    if(preferred||typeof Audio!=='function')return;
+    const key=Object.keys(frases).find(k=>frases[k].join(' ')===lines.join(' '));
+    const file=key&&audios[key];
+    if(typeof file==='string'&&/^atlas-[a-z0-9-]+\.mp3$/.test(file))return './'+file;
+  }
+  function playClip(session,file,lines,done,backup){
+    const failed=()=>{
+      if(active!==session||session.fallback)return;
+      session.fallback=true;
+      releaseAudio(session);
+      backup();
+    };
+    try{
+      const player=session.player=new Audio(file);
+      player.playbackRate=style.value==='slow' ? .86 : 1;
+      player.onerror=failed;
+      player.onended=()=>{if(session.player===player)done()};
+      player.onplaying=()=>{if(session.player===player)clearTimeout(session.timeout)};
+      if(session.kind==='lab'){
+        highlight(0);
+        // Aproximación visual por longitud de frase para un único MP3 continuo.
+        const total=lines.join(' ').length;
+        let offset=0;
+        const ends=lines.map(line=>(offset+=line.length+1)/total);
+        player.ontimeupdate=()=>{
+          if(session.player!==player||!Number.isFinite(player.duration)||!player.duration)return;
+          highlight(ends.findIndex(end=>player.currentTime/player.duration<end));
+        };
+      }
+      session.timeout=setTimeout(failed,3200);
+      player.play()?.catch(failed);
+    }catch{failed()}
   }
   function rank(v){
     const name=norm(v.name);
@@ -108,10 +153,13 @@
   function selected(){return available.find(v=>v.voiceURI===preferred)||available[0]}
   function describe(){
     const voice=selected();
-    source.textContent=voice ? `${voice.name} · ${voice.localService?'En este dispositivo':'En línea. El proveedor recibe el texto para leerlo.'}`:'Voz en español del navegador';
+    const automatic=!preferred && hasClips;
+    voices.options[0].textContent=hasClips?'Atlas · Fish Audio':'Voz automática';
+    const device=voice ? `${voice.name} · ${voice.localService?'En este dispositivo':'En línea. El proveedor recibe el texto para leerlo.'}`:'Voz en español del navegador';
+    source.textContent=automatic?'Fish Audio · Español latino. Otros textos y cálculos personalizados con '+(canSpeak?device:'explicación escrita.'):device;
   }
   function load(){
-    available=synth.getVoices().filter(v=>/^es(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));
+    available=(canSpeak?synth.getVoices():[]).filter(v=>/^es(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));
     voices.length=1;
     for(const v of available)voices.add(new Option(v.name+' · '+v.lang,v.voiceURI));
     if(available.some(v=>v.voiceURI===preferred))voices.value=preferred;
@@ -123,7 +171,7 @@
   // pueden reanudarlo, aunque el motor tarde en notificar el final.
   function speak(text,{kind='answer',manual=false,destination=location.hash}={}){
     stop();
-    if(!canSpeak||(muted&&!manual)||document.hidden)return;
+    if((muted&&!manual)||document.hidden)return;
     if(!available.length)load();
     const lines=Array.isArray(text)?text:[text];
     const session={kind,destination,voice:selected(),style:styles[style.value]||styles.studio};
@@ -131,7 +179,7 @@
     indicator();
     function finish(error){
       if(active!==session)return;
-      active=null;indicator();
+      active=null;releaseAudio(session);indicator();
       if(error){
         info.textContent='No se pudo iniciar la lectura. Elige otra voz en español o consulta el texto.';
         if(kind==='lab')showSteps(true);
@@ -156,7 +204,10 @@
       u.onerror=()=>{if(session.utterance===u)finish(true)};
       try{synth.speak(u)}catch{finish(true)}
     }
-    next(0);
+    const file=recording(lines);
+    const browserVoice=()=>canSpeak?next(0):finish(true);
+    if(file)playClip(session,file,lines,()=>finish(false),browserVoice);
+    else browserVoice();
   }
   function reply(text,options){
     readingResults=options?.kind==='results';
@@ -192,23 +243,7 @@
       `Los ${s.n} datos son iguales. Tanto la media como la mediana valen ${num(s.media)}.`,
       `La moda también es ${num(s.modas[0])}, porque es el único valor que se repite. El rango es cero.`
     ];
-    if(example==='extremo')return [
-      'Fíjese en el último dato. Al sustituir el 11 por el 41, la suma aumenta en 30.',
-      'Como hay cinco datos, la media sube seis puntos. Pasa de 7 a 13.',
-      'El 6 sigue en el centro de la lista ordenada. La mediana se mantiene en 6, igual que la moda.',
-      'En este caso, la mediana describe mejor el centro del grupo de valores bajos.'
-    ];
-    if(example==='bimodal')return [
-      'Observe las dos barras más largas. Tanto el 2 como el 6 aparecen dos veces. Por eso tenemos dos modas.',
-      'La suma es 20. Al dividir entre cinco obtenemos una media de 4.',
-      'El 4 también ocupa la posición central. Aunque coincide con la media y la mediana, solo aparece una vez.'
-    ];
-    if(example==='base')return [
-      'Análisis completo. Los cinco datos suman 35. Si repartimos ese total en cinco partes iguales, obtenemos una media de 7.',
-      'En la lista ordenada, el tercer dato es 6. Esa es la mediana.',
-      'El 6 también es la moda porque aparece dos veces. Su barra es la más larga.',
-      'Pruebe ahora con el valor extremo. Observe qué le ocurre a la media.'
-    ];
+    if(['extremo','bimodal','base'].includes(example))return frases[example];
     return [mean,median,mode,`Al restar el mínimo, ${num(s.minimo)}, del máximo, ${num(s.maximo)}, obtenemos un rango de ${num(s.rango)}.`];
   }
   $('stats-form').addEventListener('atlas:resultados',({detail})=>{
@@ -224,8 +259,11 @@
   });
   steps.onclick=()=>showSteps(script.hidden);
   labPlay.onclick=()=>active?.kind==='lab'?stop():speak(analysis,{kind:'lab',manual:true});
-  // Solo al elegir un módulo. La carga inicial, el historial, los filtros
-  // y las teclas de la calculadora nunca activan una narración.
+  // El encendido y los módulos se anuncian por acción directa del visitante.
+  // La carga inicial, el historial, los filtros y las teclas numéricas son silenciosos.
+  document.addEventListener('atlas:encender',()=>{
+    speak(frases.bienvenida,{kind:'intro',destination:'#panel'});
+  });
   document.addEventListener('click',e=>{
     if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
     const link=e.target.closest('a[href^="#"]');
@@ -261,8 +299,9 @@
     }
     reply('Puedo abrir tus secciones y explicar la media, mediana, moda y rango. Prueba con «abre el laboratorio» o «ver mapas mentales».');
   }
-  if(canSpeak){
-    synth.addEventListener('voiceschanged',load);load();
+  if(canSpeak||hasClips){
+    if(canSpeak)synth.addEventListener('voiceschanged',load);
+    load();
     toggle.hidden=labPlay.hidden=$('voice-options').hidden=false;
     updateToggle();
     toggle.onclick=()=>{
@@ -273,7 +312,7 @@
       if(readingResults&&analysis.length)return speak(analysis,{kind:'results',manual:true});
       speak(answer.textContent,{manual:true});
     };
-    function preview(){speak('A su disposición. Sistemas en línea. El laboratorio está listo para el análisis.',{manual:true})}
+    function preview(){speak(frases.prueba,{manual:true})}
     voices.onchange=()=>{preferred=voices.value;save('speaker',preferred);describe();preview()};
     style.onchange=()=>{save('style',style.value);preview()};
   }else{say.parentElement.hidden=true;info.textContent='La síntesis de voz no está disponible. Puedes consultar las respuestas por escrito.'}
