@@ -59,8 +59,8 @@
   const hasClips=Object.keys(audios).length>0 && typeof Audio==='function';
   const read=key=>{try{return localStorage.getItem('atlas-'+key)}catch{return null}};
   function save(key,value){try{localStorage.setItem('atlas-'+key,value)}catch{/* Solo durante esta sesión. */}}
-  let active=null,recognition=null,available=[],analysis=[],muted=read('muted')==='1';
-  // Se conserva la voz de la versión anterior para los resultados personalizados.
+  let active=null,recognition=null,available=[],analysis=[],narration=null,muted=read('muted')==='1';
+  // Conservar la preferencia del dispositivo para consultas fuera del catálogo.
   const devicePreference=read('speaker')||'';
   const preferenceKey=hasClips?'narrator':'speaker';
   let preferred=read(preferenceKey)||'', readingResults=false;
@@ -89,6 +89,8 @@
   }
   function releaseAudio(session){
     clearTimeout(session.timeout);
+    session.stopReport?.();
+    session.stopReport=null;
     const player=session.player;
     if(!player)return;
     session.player=null;
@@ -154,7 +156,7 @@
     const automatic=!voices.value && hasClips;
     voices.options[0].textContent=hasClips?'Atlas · Español latino':'Voz automática';
     const device=voice ? `${voice.name} · ${voice.localService?'En este dispositivo':'En línea. El proveedor recibe el texto para leerlo.'}`:'Voz en español del navegador';
-    source.textContent=automatic?'Voz generada con Fish Audio. Para datos propios y otras consultas se usa '+(canSpeak?device:'la explicación escrita.'):device;
+    source.textContent=automatic?'Voz de Fish Audio. El laboratorio arma la explicación en tu dispositivo. Para otras consultas se usa '+(canSpeak?device:'la explicación escrita.'):device;
     style.options[0].textContent=automatic?'Original':'Asistente grave';
     style.options[1].textContent=automatic?'Ágil':'Natural';
   }
@@ -207,7 +209,19 @@
     const clip=recording(lines);
     const browserVoice=()=>canSpeak?next(0):finish(true);
     if(clip)playClip(session,clip,lines,()=>finish(false),browserVoice);
-    else browserVoice();
+    else if(hasClips&&!voices.value&&narration&&lines===analysis){
+      const fallback=()=>{
+        if(active!==session)return;
+        // Ninguna voz en la nube recibe los resultados al fallar el audio local.
+        const local=available.find(v=>v.localService);
+        if(!local)return finish(true);
+        session.voice=local;
+        browserVoice();
+      };
+      session.stopReport=window.AtlasCalculos.reproducir(
+        narration,style.value,i=>{if(kind==='lab')highlight(i)},()=>finish(false),fallback
+      );
+    }else browserVoice();
   }
   function reply(text,options){
     readingResults=options?.kind==='results';
@@ -219,37 +233,14 @@
     steps.textContent=visible?'Ocultar explicación':'Ver explicación';
     script.hidden=!visible;
   }
-  // Los números provienen del cálculo que produjo las tarjetas, nunca de una
-  // lectura aproximada de sus textos ni de reconvertir la entrada del usuario.
-  const fmt=new Intl.NumberFormat('es-EC',{maximumFractionDigits:6,useGrouping:false});
-  const num=n=>fmt.format(n);
-  function explain(s,example){
-    if(s.n===1)return [
-      `Solo hay un dato, ${num(s.media)}. Por eso la media y la mediana coinciden.`,
-      'El rango es cero. En este laboratorio no hay moda si ningún valor se repite.'
-    ];
-    const mid=Math.floor(s.n/2);
-    const mean=`La suma de los ${s.n} datos es ${num(s.suma)}. Al dividirla entre ${s.n}, obtenemos una media de ${num(s.media)}.`;
-    const median=s.n%2
-      ? `Al ordenar los datos, el valor de la posición ${mid+1} queda justo en el centro. Esa es la mediana, ${num(s.mediana)}.`
-      : `Los dos valores centrales son ${num(s.ordenados[mid-1])} y ${num(s.ordenados[mid])}. Su promedio nos da la mediana, ${num(s.mediana)}.`;
-    const modes=s.modas.length;
-    let mode='Ningún valor se repite, así que no hay moda.';
-    if(modes===1)mode=`La moda es ${num(s.modas[0])}. Aparece ${s.maximaFrecuencia} veces, más que cualquier otro valor.`;
-    if(modes>1)mode=modes<=4
-      ? `Hay ${modes} modas. ${s.modas.slice(0,-1).map(num).join(', ')} y ${num(s.modas.at(-1))} aparecen ${s.maximaFrecuencia} veces cada uno.`
-      : `Hay ${modes} modas, todas con ${s.maximaFrecuencia} apariciones. Puede consultarlas en la tabla de frecuencias.`;
-    if(s.rango===0)return [
-      `Los ${s.n} datos son iguales. Tanto la media como la mediana valen ${num(s.media)}.`,
-      `La moda también es ${num(s.modas[0])}, porque es el único valor que se repite. El rango es cero.`
-    ];
-    if(['extremo','bimodal','base'].includes(example))return frases[example];
-    return [mean,median,mode,`Al restar el mínimo, ${num(s.minimo)}, del máximo, ${num(s.maximo)}, obtenemos un rango de ${num(s.rango)}.`];
-  }
+  // Texto y voz comparten el resumen numérico que produjo las tarjetas.
   $('stats-form').addEventListener('atlas:resultados',({detail})=>{
     const {result,example,announce}=detail;
     if(active?.kind==='lab'||active?.kind==='results'||(active&&document.documentElement.dataset.view==='laboratorio'))stop();
-    analysis=result?explain(result,example):[];
+    const builtIn=['base','extremo','bimodal'].includes(example);
+    const report=result&&!builtIn?window.AtlasCalculos.crear(result):null;
+    narration=report?.pasos||null;
+    analysis=result?(builtIn?frases[example]:report.lineas):[];
     if(readingResults)answer.textContent=result?analysis.join(' '):'Los datos cambiaron. Pulse Analizar datos para actualizar la explicación.';
     script.replaceChildren(...analysis.map(line=>{
       const li=document.createElement('li');li.textContent=line;return li;

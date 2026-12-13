@@ -19,11 +19,17 @@ Atlas te da la bienvenida al pulsar **ON** o **Encender**. Anuncia los cuatro m�
 
 ### Narración en español latino
 
-La selección inicial **Atlas · Español latino** reproduce 16 grabaciones sintéticas de [Fish Audio](https://fish.audio/es/m/21adf3cda02a4aa88dc593353cc9d715/) para este portafolio académico personal. Incluyen la bienvenida, cuatro módulos, los tres ejemplos, las definiciones de media, mediana, moda y rango, los accesos a mapas mentales y carga de evidencias, la presentación y la prueba de voz. Los ejemplos resaltan el paso correspondiente según las pausas de cada grabación.
+La selección inicial **Atlas · Español latino** reproduce 16 grabaciones fijas y una pista de segmentos de voz sintética de [Fish Audio](https://fish.audio/es/m/21adf3cda02a4aa88dc593353cc9d715/) para este portafolio académico personal. Incluyen la bienvenida, cuatro módulos, los tres ejemplos, las definiciones de media, mediana, moda y rango, los accesos a mapas mentales y carga de evidencias, la presentación y la prueba de voz. Los ejemplos resaltan el paso correspondiente según las pausas de cada grabación.
 
 En **Atlas** pulsa **Escuchar** para oír la presentación. Elige **Original**, **Ágil** o **Pausado** para cambiar el ritmo. Si eliges una voz española del navegador, esta leerá también los textos fijos. El navegador recuerda la selección y el silencio.
 
-Los MP3 se sirven junto al sitio y solo se solicitan al reproducirlos. No se envían consultas ni datos de visitantes a Fish Audio. Los resultados personalizados y las frases sin grabación utilizan la síntesis del navegador cuando está disponible. Si falla un MP3, Atlas intenta leer la misma explicación con esa voz.
+### Explicaciones con tus propios datos
+
+En **Laboratorio** introduce una lista, por ejemplo `2,5 3,5 4 10`, y pulsa **Analizar datos**. Atlas lee la suma y la media, explica qué datos determinan la mediana, identifica la moda o su ausencia y calcula el rango. **Ver explicación** muestra el paso que está sonando. Si silencias el altavoz puedes pedir la lectura manual con **Escuchar a Atlas**. También puedes abrir el asistente y elegir **Leer resultados**.
+
+`narracion.js` arma el texto y el audio a partir del mismo cálculo. La pista `atlas-cifras.mp3` contiene 83 fragmentos de frases y números. Se carga al solicitar la primera explicación personalizada y se reutiliza mientras la página siga abierta. Se leen hasta seis decimales y se avisa del redondeo. Las pausas entre números pueden notarse más que en las grabaciones de los tres ejemplos.
+
+La voz de Atlas se combina en el navegador con Web Audio. No se incluyen credenciales ni se envían las cifras a Fish Audio. Cada nueva lectura consume cero créditos. Si la pista falla, se intenta leer el informe con una voz local del navegador o se muestra por escrito. Para usar esta función abre la página publicada o un servidor HTTP local.
 
 Para actualizar una grabación, revisa el texto de `frases` y el nombre de archivo de `audios` en `voz-atlas.js`. En los ejemplos, actualiza también `marcas` con el segundo de inicio de cada paso. Si la nueva grabación no tiene marcas, elimina su entrada de `marcas` para usar el resaltado aproximado.
 
