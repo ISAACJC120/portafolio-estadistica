@@ -49,24 +49,21 @@
     if(norm(question)==='laboratorio'||/\b(al|abre) laboratorio$/.test(norm(question)))return 'laboratorio';
     return intent;
   }
-  const help={
-    media:'La media es la suma de todos los valores dividida entre la cantidad de datos. Para 2, 4 y 9, la media es 5.',
-    mediana:'La mediana es el valor central de los datos ordenados. Cuando hay dos valores centrales, se calcula su promedio. Para 2, 4 y 9, la mediana es 4.',
-    moda:'La moda es el valor más frecuente. Si 2 y 6 aparecen dos veces y los demás solo una, hay dos modas, 2 y 6.',
-    rango:'El rango es la diferencia entre el mayor y el menor dato. Si el mínimo es 2 y el máximo es 9, el rango es 7.',
-    carga:'Ve a Portafolio y elige Subir evidencias. Selecciona la sección y añade tus PDF o los enlaces de Drive. Solo el autor puede publicarlos.'
-  };
+  const {frases,audios,marcas={}}=window.AtlasVoz;
+  const help=Object.fromEntries(['media','mediana','moda','rango','carga'].map(key=>[key,frases[key][0]]));
   const routes={inicio:'la calculadora de entrada',panel:'el menú principal',laboratorio:'el laboratorio de estadística',perfil:'el perfil de Isaac',documentos:'la hoja de vida y el certificado',evidencias:'el archivo de evidencias'};
   const canSpeak=Boolean(synth&&window.SpeechSynthesisUtterance);
   const toggle=$('voice-toggle'), style=$('voice-style'), source=$('voice-source');
   const guide=$('lab-guide'), labPlay=$('lab-play'), script=$('lab-script'), steps=$('lab-steps');
-  const {frases,audios}=window.AtlasVoz;
   const intro=Object.fromEntries(['evidencias','laboratorio','documentos','perfil'].map(key=>[key,frases[key][0]]));
   const hasClips=Object.keys(audios).length>0 && typeof Audio==='function';
   const read=key=>{try{return localStorage.getItem('atlas-'+key)}catch{return null}};
   function save(key,value){try{localStorage.setItem('atlas-'+key,value)}catch{/* Solo durante esta sesión. */}}
   let active=null,recognition=null,available=[],analysis=[],muted=read('muted')==='1';
-  let preferred=read('speaker')||'', readingResults=false;
+  // Se conserva la voz de la versión anterior para los resultados personalizados.
+  const devicePreference=read('speaker')||'';
+  const preferenceKey=hasClips?'narrator':'speaker';
+  let preferred=read(preferenceKey)||'', readingResults=false;
   const styles={
     studio:{pitch:.72,rate:.95},
     natural:{pitch:1,rate:1},
@@ -111,12 +108,12 @@
   // Solo los textos completos del catálogo pueden reproducir una grabación.
   // Ninguna cifra introducida por el visitante se envía a Fish Audio.
   function recording(lines){
-    if(preferred||typeof Audio!=='function')return;
+    if(voices.value||typeof Audio!=='function')return;
     const key=Object.keys(frases).find(k=>frases[k].join(' ')===lines.join(' '));
     const file=key&&audios[key];
-    if(typeof file==='string'&&/^atlas-[a-z0-9-]+\.mp3$/.test(file))return './'+file;
+    if(typeof file==='string'&&/^atlas-[a-z0-9-]+\.mp3$/.test(file))return {file:'./'+file,starts:marcas[key]};
   }
-  function playClip(session,file,lines,done,backup){
+  function playClip(session,{file,starts},lines,done,backup){
     const failed=()=>{
       if(active!==session||session.fallback)return;
       session.fallback=true;
@@ -125,19 +122,20 @@
     };
     try{
       const player=session.player=new Audio(file);
-      player.playbackRate=style.value==='slow' ? .86 : 1;
+      player.defaultPlaybackRate=player.playbackRate=style.value==='slow' ? .86 : style.value==='natural' ? 1.06 : 1;
       player.onerror=failed;
       player.onended=()=>{if(session.player===player)done()};
       player.onplaying=()=>{if(session.player===player)clearTimeout(session.timeout)};
       if(session.kind==='lab'){
         highlight(0);
-        // Aproximación visual por longitud de frase para un único MP3 continuo.
-        const total=lines.join(' ').length;
-        let offset=0;
-        const ends=lines.map(line=>(offset+=line.length+1)/total);
+        // El reloj del propio audio también sigue las pausas y los cambios de velocidad.
+        const synced=starts?.length===lines.length;
         player.ontimeupdate=()=>{
           if(session.player!==player||!Number.isFinite(player.duration)||!player.duration)return;
-          highlight(ends.findIndex(end=>player.currentTime/player.duration<end));
+          const position=player.currentTime;
+          const index=synced?starts.findLastIndex(t=>t<=position):
+            Math.min(lines.length-1,Math.floor(position/player.duration*lines.length));
+          highlight(index);
         };
       }
       session.timeout=setTimeout(failed,3200);
@@ -150,20 +148,22 @@
     const quality=/natural|premium|enhanced|mejorada|neural/.test(name);
     return (v.localService?100:0)+(male?25:0)+(quality?10:0)+(/^es[-_](EC|MX|CO|US)/i.test(v.lang)?3:0);
   }
-  function selected(){return available.find(v=>v.voiceURI===preferred)||available[0]}
+  function selected(){return available.find(v=>v.voiceURI===(preferred||devicePreference))||available[0]}
   function describe(){
     const voice=selected();
-    const automatic=!preferred && hasClips;
-    voices.options[0].textContent=hasClips?'Atlas · Fish Audio':'Voz automática';
+    const automatic=!voices.value && hasClips;
+    voices.options[0].textContent=hasClips?'Atlas · Español latino':'Voz automática';
     const device=voice ? `${voice.name} · ${voice.localService?'En este dispositivo':'En línea. El proveedor recibe el texto para leerlo.'}`:'Voz en español del navegador';
-    source.textContent=automatic?'Fish Audio · Español latino. Otros textos y cálculos personalizados con '+(canSpeak?device:'explicación escrita.'):device;
+    source.textContent=automatic?'Voz generada con Fish Audio. Para datos propios y otras consultas se usa '+(canSpeak?device:'la explicación escrita.'):device;
+    style.options[0].textContent=automatic?'Original':'Asistente grave';
+    style.options[1].textContent=automatic?'Ágil':'Natural';
   }
   function load(){
     available=(canSpeak?synth.getVoices():[]).filter(v=>/^es(?:[-_]|$)/i.test(v.lang)).sort((a,b)=>rank(b)-rank(a));
     voices.length=1;
     for(const v of available)voices.add(new Option(v.name+' · '+v.lang,v.voiceURI));
     if(available.some(v=>v.voiceURI===preferred))voices.value=preferred;
-    voices.hidden=!available.length;
+    voices.hidden=!available.length&&!hasClips;
     describe();
   }
 
@@ -204,9 +204,9 @@
       u.onerror=()=>{if(session.utterance===u)finish(true)};
       try{synth.speak(u)}catch{finish(true)}
     }
-    const file=recording(lines);
+    const clip=recording(lines);
     const browserVoice=()=>canSpeak?next(0):finish(true);
-    if(file)playClip(session,file,lines,()=>finish(false),browserVoice);
+    if(clip)playClip(session,clip,lines,()=>finish(false),browserVoice);
     else browserVoice();
   }
   function reply(text,options){
@@ -313,7 +313,7 @@
       speak(answer.textContent,{manual:true});
     };
     function preview(){speak(frases.prueba,{manual:true})}
-    voices.onchange=()=>{preferred=voices.value;save('speaker',preferred);describe();preview()};
+    voices.onchange=()=>{preferred=voices.value;save(preferenceKey,preferred);describe();preview()};
     style.onchange=()=>{save('style',style.value);preview()};
   }else{say.parentElement.hidden=true;info.textContent='La síntesis de voz no está disponible. Puedes consultar las respuestas por escrito.'}
   open.hidden=false;

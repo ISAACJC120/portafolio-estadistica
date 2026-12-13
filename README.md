@@ -17,13 +17,15 @@ En el panel y en cada sección, **A+** amplía los textos un 15 %. Pulsa **A−*
 
 Atlas te da la bienvenida al pulsar **ON** o **Encender**. Anuncia los cuatro módulos cuando los eliges y explica el procedimiento al seleccionar un ejemplo o pulsar **Analizar datos**. Pulsa **Ver explicación** para seguir cada paso por escrito. Puedes detener la voz con Escape, repetir la explicación o silenciar la narración automática con el altavoz de la barra superior.
 
-En **Atlas** puedes probar las voces españolas de tu navegador y elegir entre los estilos **Asistente grave**, **Natural** y **Pausado**. La selección automática prioriza las voces locales. La voz, el estilo y la preferencia de silencio se conservan en ese navegador. El timbre depende del sistema y de la compatibilidad del motor con los ajustes de tono y ritmo.
+### Narración en español latino
 
-### Grabaciones opcionales
+La selección inicial **Atlas · Español latino** reproduce 16 grabaciones sintéticas de [Fish Audio](https://fish.audio/es/m/21adf3cda02a4aa88dc593353cc9d715/) para este portafolio académico personal. Incluyen la bienvenida, cuatro módulos, los tres ejemplos, las definiciones de media, mediana, moda y rango, los accesos a mapas mentales y carga de evidencias, la presentación y la prueba de voz. Los ejemplos resaltan el paso correspondiente según las pausas de cada grabación.
 
-`voz-atlas.js` reúne los guiones del saludo, las cuatro secciones, los tres ejemplos del laboratorio, la presentación y la prueba de voz. La selección automática reproduce las grabaciones disponibles y usa la síntesis del navegador para los demás textos, incluidos los cálculos personalizados. Si prefieres una voz concreta del navegador, elígela en Atlas.
+En **Atlas** pulsa **Escuchar** para oír la presentación. Elige **Original**, **Ágil** o **Pausado** para cambiar el ritmo. Si eliges una voz española del navegador, esta leerá también los textos fijos. El navegador recuerda la selección y el silencio.
 
-Para instalar una locución autorizada de Fish Audio, genera el texto completo de una entrada de `frases`, revisa la pronunciación y guarda el MP3 en la raíz del sitio. Por ejemplo, registra `bienvenida: "atlas-bienvenida.mp3"` dentro de `audios`. Una entrada sin archivo registrado funciona con la voz del navegador. El sitio reproduce archivos estáticos sin claves ni solicitudes a Fish Audio. El resaltado durante un MP3 se estima a partir de la longitud de cada frase.
+Los MP3 se sirven junto al sitio y solo se solicitan al reproducirlos. No se envían consultas ni datos de visitantes a Fish Audio. Los resultados personalizados y las frases sin grabación utilizan la síntesis del navegador cuando está disponible. Si falla un MP3, Atlas intenta leer la misma explicación con esa voz.
+
+Para actualizar una grabación, revisa el texto de `frases` y el nombre de archivo de `audios` en `voz-atlas.js`. En los ejemplos, actualiza también `marcas` con el segundo de inicio de cada paso. Si la nueva grabación no tiene marcas, elimina su entrada de `marcas` para usar el resaltado aproximado.
 
 Atlas reconoce consultas breves con un clasificador local de intención. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. Algunas voces en línea envían el texto al proveedor para sintetizarlo. El micrófono es opcional y el reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
 
