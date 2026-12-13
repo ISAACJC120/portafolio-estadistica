@@ -31,7 +31,6 @@
     root.classList.add("js-ready");
     if ($("year")) $("year").textContent = String(new Date().getFullYear());
     if ($("periodo") && datos.periodo) $("periodo").textContent = `Período académico ${datos.periodo}`;
-    ["notion-link", "archive-notion"].forEach(id => enlazar(id, datos.notionUrl));
     ["cv-link", "profile-cv"].forEach(id => enlazar(id, datos.hojaDeVidaUrl));
     enlazar("certificate-link", datos.certificadoUrl);
     const themeButton = $("theme-toggle");
@@ -41,7 +40,7 @@
         root.dataset.theme = value;
         const label = value === "dark" ? "Activar modo claro" : "Activar modo oscuro";
         themeButton.setAttribute("aria-label", label); themeButton.title = label;
-        document.querySelector('meta[name="theme-color"]').content = value === "dark" ? "#0a1010" : "#f6f7ef";
+        document.querySelector('meta[name="theme-color"]').content = value === "dark" ? "#080919" : "#f5f6ff";
       }
       tema(leer("ic-estadistica-tema") === "light" ? "light" : "dark");
       themeButton.addEventListener("click", () => { const value = root.dataset.theme === "dark" ? "light" : "dark"; tema(value); guardar("ic-estadistica-tema", value); });
@@ -71,7 +70,7 @@
       nav.addEventListener("click", e => { if (e.target.closest("a")) cerrarMenu(); });
       document.addEventListener("keydown", e => { if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") { cerrarMenu(); menu.focus(); } });
       document.addEventListener("click", e => { if (!e.target.closest(".site-header")) cerrarMenu(); });
-      window.matchMedia("(min-width: 601px)").addEventListener("change", cerrarMenu);
+      window.matchMedia("(min-width: 741px)").addEventListener("change", cerrarMenu);
     }
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -105,17 +104,23 @@
     }
     input.addEventListener("input", dibujar); dibujar();
   }
-  function iniciarArchivo() {
+  const localPdf = e => typeof e.pdf === "string" && /^pdf\/[a-z0-9-]+\/[a-zA-Z0-9_-]+\.pdf$/.test(e.pdf) ? "./" + e.pdf : null;
+  const validLink = e => localPdf(e) || urlSegura(e.url);
+  function iniciarArchivo(archivo, failure) {
     const grid = $("collection-grid");
     if (!grid) return;
     const sections = (Array.isArray(datos.secciones) ? datos.secciones : []).filter(s => s && typeof s.id === "string" && /^[a-z0-9-]+$/.test(s.id));
     const sectionIds = new Set(sections.map(s => s.id));
-    const evidence = (Array.isArray(datos.evidencias) ? datos.evidencias : []).filter(e => e && typeof e === "object").map(e => ({ ...e, seccion: sectionIds.has(e.seccion) ? e.seccion : "otros" }));
+    const evidence = (Array.isArray(datos.evidencias) ? datos.evidencias : []).concat(archivo.evidencias || []).filter(e => e && typeof e === "object").map(e => ({ ...e, seccion: sectionIds.has(e.seccion) ? e.seccion : "otros" }));
     const search = $("evidence-search"), filter = $("section-filter");
-    const linked = evidence.filter(e => urlSegura(e.url)).length;
-    $("evidence-total").textContent = `${linked} ${linked === 1 ? "evidencia enlazada" : "evidencias enlazadas"} aquí`;
+    const linked = evidence.filter(validLink).length;
+    $("evidence-total").textContent = `${linked} ${linked === 1 ? "evidencia" : "evidencias"}`;
     $("evidence-toolbar").hidden = evidence.length === 0;
-    $("archive-note").textContent = evidence.length ? "Cada apartado reúne sus documentos y reflexiones. Los enlaces se abren en una pestaña nueva." : "Las secciones están preparadas para incorporar los enlaces directos a las evidencias. Los documentos existentes se consultan en Notion.";
+    $("archive-note").textContent = failure ? "No se pudo cargar el archivo. Comprueba tu conexión y vuelve a intentarlo." : "";
+    $("archive-note").hidden = !failure;
+    const reader=$("reader"), frame=reader.querySelector("iframe");
+    reader.querySelector("button").onclick=()=>reader.close();
+    reader.onclose=()=>frame.removeAttribute("src");
     sections.forEach(s => { const option = nodo("option", "", s.nombre); option.value = s.id; filter.append(option); });
     function item(e) {
       const article = nodo("article", "evidence-item");
@@ -126,9 +131,20 @@
         if (!Number.isNaN(date.valueOf())) { const time = nodo("time", "", new Intl.DateTimeFormat("es-EC", { dateStyle: "long" }).format(date)); time.dateTime = e.fecha; article.append(time); }
       }
       if (e.descripcion) article.append(nodo("p", "", e.descripcion));
+      const pdf=localPdf(e);
+      if (pdf) {
+        const preview=nodo("button","text-link","Ver PDF");
+        preview.type="button";
+        preview.onclick=()=>{
+          $("reader-name").textContent=e.titulo;
+          frame.src=reader.querySelector("a").href=pdf;
+          reader.showModal();
+        };
+        article.append(preview);
+      }
       const href = urlSegura(e.url);
-      if (href) { const a = nodo("a", "text-link", "Abrir evidencia ↗"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", `Abrir evidencia: ${e.titulo || "documento"} (pestaña nueva)`); article.append(a); }
-      else article.append(nodo("span", "pending-label", "Enlace pendiente"));
+      if (href) { const a = nodo("a", "text-link", "Abrir en Drive ↗"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", `Abrir evidencia: ${e.titulo || "documento"} (pestaña nueva)`); article.append(a); }
+      else if (!pdf) article.append(nodo("span", "pending-label", "Enlace pendiente"));
       article.append(nodo("h4", "", "Lo que aprendí"), nodo("p", "collection-reflection", e.reflexion || "Reflexión pendiente de incorporar."));
       return article;
     }
@@ -152,15 +168,18 @@
         top.append(icon, nodo("span", "collection-number", String(index + 1).padStart(2, "0")));
         const bottom = nodo("div", "collection-bottom");
         const arrow = nodo("span", "collection-arrow", "＋"); arrow.setAttribute("aria-hidden", "true");
-        const count = all.filter(e => urlSegura(e.url)).length;
-        bottom.append(nodo("span", "collection-count", count ? `${count} ${count === 1 ? "evidencia enlazada" : "evidencias enlazadas"}` : "Por incorporar"), arrow);
+        const count = all.filter(validLink).length;
+        bottom.append(nodo("span", "collection-count", count ? `${count} ${count === 1 ? "evidencia" : "evidencias"}` : "Por incorporar"), arrow);
         summary.append(top, nodo("h3", "", section.nombre), bottom);
         const body = nodo("div", "collection-body");
         body.append(nodo("p", "collection-description", section.descripcion));
         if (matches.length) matches.forEach(e => body.append(item(e)));
-        else body.append(nodo("p", "", query ? "No hay evidencias que coincidan en este apartado." : "Aún no se han incorporado documentos a este apartado. Puedes consultar el cuaderno de Notion desde el acceso principal."));
-        body.append(nodo("h4", "", "Reflexión de la sección"), nodo("p", "collection-reflection", section.reflexion || "Pendiente de incorporar: aprendizajes, dificultades y aplicación de lo aprendido."));
+        else body.append(nodo("p", "", query ? "No hay evidencias que coincidan en este apartado." : "Todavía no hay trabajos publicados en este apartado."));
+        body.append(nodo("h4", "", "Reflexión de la sección"), nodo("p", "collection-reflection", archivo.reflexiones?.[section.id] || section.reflexion || "Reflexión pendiente."));
         const permalink = nodo("a", "permalink", "Enlace a este apartado ↗"); permalink.href = `#${detail.id}`; body.append(permalink);
+        const add=nodo("a","permalink","＋ Añadir a "+section.nombre);
+        add.href="./editor.html?seccion="+section.id;
+        body.append(add);
         detail.append(summary, body); fragment.append(detail);
       });
       grid.replaceChildren(fragment);
@@ -236,5 +255,10 @@
     calcular();
   }
   // Cada sección comprueba sus puntos de entrada. El archivo de datos no genera HTML arbitrario.
-  iniciarNavegacion(); iniciarCurva(); iniciarArchivo(); iniciarLaboratorio();
+  iniciarNavegacion(); iniciarCurva(); iniciarLaboratorio();
+  if(location.protocol==="file:") iniciarArchivo({},true);
+  else fetch("./archivo.json",{cache:"no-cache"}).then(r=>{
+    if(!r.ok) throw Error();
+    return r.json();
+  }).then(data=>iniciarArchivo(data),()=>iniciarArchivo({},true));
 })();

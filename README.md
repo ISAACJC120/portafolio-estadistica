@@ -1,83 +1,25 @@
-# Portafolio de Estadística — Isaac Chávez
+# Portafolio de Estadística de Isaac Chávez
 
-Versión 3: una calculadora como entrada al portafolio. ON acerca la cámara a su pantalla y abre un menú con cuatro módulos independientes. Sitio estático en HTML, CSS y JavaScript, compatible con GitHub Pages. No necesita compilación ni dependencias para funcionar.
+[Entrar al portafolio](https://isaacjc120.github.io/portafolio-estadistica/) · [Publicar evidencias](https://isaacjc120.github.io/portafolio-estadistica/editor.html) · [Guía para ocho mapas mentales](GUIA-EVIDENCIAS.md)
 
-## Abrir
+El botón **ON** abre el panel con un acercamiento a la pantalla. Las teclas numéricas sirven para operaciones sencillas. Arrastra la carcasa o usa las flechas para girar el modelo. La calculadora está construida en capas CSS 3D y los gráficos orbitales se proyectan con Canvas. La pausa y la preferencia de movimiento reducido detienen la animación y omiten el zoom.
 
-Abre `index.html` en el navegador o inicia un servidor desde esta carpeta:
+- **Portafolio** reúne nueve apartados con vista previa de PDF, enlaces de Drive, búsqueda y reflexiones.
+- **Laboratorio** incluye media, mediana, moda, frecuencias y un explorador de dispersión.
+- **Documentos** da acceso a la hoja de vida y al certificado de Power BI.
+- **Perfil** presenta al autor y su trayectoria académica.
 
-```powershell
-python -m http.server 8000 --bind 127.0.0.1
-```
+**Atlas** reconoce consultas breves en español con un clasificador local de intención por similitud de texto y responde con explicaciones preparadas y resultados del laboratorio. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. La voz depende de la síntesis y las voces del dispositivo. El micrófono es opcional y su disponibilidad depende del navegador. El reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
 
-Visita http://127.0.0.1:8000. La copia local no modifica el sitio publicado.
+## Edición y despliegue
 
-## La experiencia
+Sitio estático, publicado en GitHub Pages desde la raíz de `main`. Conserva `.nojekyll`. En futuras actualizaciones del diseño conserva el archivo vigente `archivo.json` y la carpeta `pdf/` con los trabajos publicados. Los enlaces de la hoja de vida y el certificado se configuran en `datos.js`.
 
-- **Entrada:** calculadora con relieve, pantalla LCD y botón ON. El zoom dura menos de un segundo y conserva las proporciones de la pantalla. Escape lo cancela.
-- **Menú:** cuatro opciones, sin mostrar todos los contenidos a la vez.
-- **Portafolio:** cuaderno de Notion y los nueve apartados de evidencias.
-- **Laboratorio:** cálculos, ejemplos y gráficos. La distribución normal está dentro de un desplegable adicional.
-- **Documentos:** hoja de vida, certificado y acceso a Notion.
-- **Perfil:** presentación, fotografía y GitHub.
+El editor carga el índice, permite editar los metadatos y prepara el lote en memoria. Al publicar, comprueba la versión actual en GitHub y guarda los PDF y el índice en una sola actualización de la rama, sin forzarla. La [guía de publicación](GUIA-EVIDENCIAS.md) describe los permisos. La web funciona sin servidor propio ni recursos externos de diseño.
 
-Las teclas PORT, LAB, DOC e INFO permiten entrar directamente a cada módulo. Las teclas numéricas de la portada son parte de la ilustración; los cálculos se realizan en el Laboratorio. Se puede saltar la animación desde el enlace de entrada. La preferencia de movimiento reducido también omite el zoom.
+## Pruebas locales
 
-Cada módulo tiene una URL propia: `#panel`, `#evidencias`, `#laboratorio`, `#documentos` y `#perfil`. Las pantallas cambian sin recargar los formularios. Atrás y Adelante del navegador funcionan, y cambiar de sección no borra los datos del laboratorio. `#inicio` vuelve a la calculadora. Se conserva el acceso directo a `#seccion-glosario` y al resto de apartados.
-
-## Contenido pendiente
-
-El ZIP recibido no incluía evidencias en `datos.js`. Por eso esta versión muestra nueve apartados preparados, con estados explícitos de contenido pendiente. No se han inventado trabajos, notas, reflexiones ni enlaces. El enlace actual de Notion se conserva por indicación del autor, aunque su URL menciona Matemáticas. Los dos documentos de Drive también se conservan.
-
-El período se presenta como 2026–2027, según la rúbrica adjunta. Revisa el texto si necesitas otro formato.
-
-## Añadir evidencias
-
-La guía [Cómo subir tus trabajos](GUIA-EVIDENCIAS.md) explica el proceso desde Drive y GitHub, con el ejemplo de ocho PDF de mapas mentales.
-
-Edita `datos.js`. Todas las secciones usan un identificador: `laboratorios`, `mapas-mentales`, `deberes`, `lecciones`, `ensayos`, `examenes`, `dramatizacion`, `glosario`, `otros`.
-
-Ejemplo de estructura, para reemplazar con un trabajo real:
-
-```js
-evidencias: [
-  {
-    seccion: "deberes",
-    numero: "01",
-    titulo: "Título real del trabajo",
-    fecha: "2026-12-11",
-    descripcion: "Descripción breve de lo que contiene el documento.",
-    url: "https://drive.google.com/file/d/ID_REAL/view",
-    reflexion: "Qué aprendí, qué dificultad corregí y cómo lo puedo aplicar."
-  }
-]
-```
-
-No copies `ID_REAL` como enlace final. Usa la URL de cada PDF, no solamente la carpeta de Drive. La búsqueda y el filtro aparecen al añadir el primer registro. El contador cuenta URL HTTPS con formato válido; **no certifica que el documento exista o tenga permisos públicos**. Las URL vacías o no válidas se muestran como pendientes. Un identificador de sección desconocido se agrupa en Otros trabajos.
-
-En `secciones`, completa `reflexion` con una reflexión propia de cada apartado. La sección Dramatización queda preparada para cuando el docente asigne esa actividad. Glosario y Otros trabajos tienen apartados propios.
-
-Los enlaces `#seccion-deberes`, `#seccion-glosario`, etc. abren directamente su apartado. Las evidencias se insertan como texto seguro, sin interpretar HTML del archivo de datos.
-
-## Antes de entregar
-
-1. Compara el número, la numeración y la clasificación de trabajos con el portafolio físico.
-2. Incorpora PDF completos, rectos y legibles, con calificación, retroalimentación y correcciones cuando correspondan.
-3. Conserva la convención de nombres de la rúbrica: `Sección_N°_Tema_Fecha_Apellido`.
-4. Organiza Drive con las mismas secciones y comprueba **cada enlace desde una sesión sin acceso a tu cuenta**.
-5. Añade las reflexiones personales; la aplicación no puede redactar como hechos aprendizajes que no se han aportado.
-6. Actualiza el enlace de Notion cuando tengas el definitivo.
-
-## Interacción y accesibilidad
-
-- Tema oscuro inicial y alternativa clara. Se recuerda la preferencia.
-- Pausa de animaciones y respeto a `prefers-reduced-motion` del sistema.
-- Animación de encendido con zoom, entrada de pantallas, curva y barras; desplazamiento nativo dentro de cada apartado.
-- Navegación por teclado, enlace para saltar contenido, menú móvil con Escape y foco visible.
-- Con JavaScript se muestra solo el módulo elegido. Sin JavaScript, todos los contenidos estáticos permanecen disponibles como una página con enlaces.
-- Enlaces principales disponibles sin JavaScript. El índice y los cálculos necesitan JavaScript.
-- Tabla textual como alternativa al gráfico de frecuencias.
-- Sin CDN, fuentes externas, rastreadores, claves ni backend. Los datos del laboratorio no se transmiten ni se guardan.
+Desde la carpeta del proyecto ejecuta `python -m http.server 8000 --bind 127.0.0.1` y abre http://127.0.0.1:8000/. El índice requiere un servidor HTTP. Para los cálculos ejecuta `npm test`. Para la interfaz instala las dependencias de desarrollo con `npm ci` y ejecuta `npm run test:browser` con Edge instalado. Las pruebas de publicación simulan las respuestas de GitHub y no usan credenciales reales.
 
 ## Laboratorio
 
@@ -87,44 +29,9 @@ La suma usa compensación para reducir errores de coma flotante. Los resultados 
 
 Con más de 30 valores distintos se grafican los 30 más frecuentes, ordenados numéricamente. La tabla conserva todos. El explorador adicional del laboratorio es un modelo matemático ilustrativo de densidad normal con media cero, no un gráfico de calificaciones.
 
-## Archivos
+## Créditos
 
-| Archivo | Función |
-| --- | --- |
-| `index.html` | Estructura, contenido y enlaces de respaldo |
-| `styles.css` | Diseño, adaptación, temas y movimiento reducido |
-| `datos.js` | Enlaces, secciones y evidencias editables |
-| `estadistica.js` | Validación y cálculos puros |
-| `app.js` | Navegación, gráfica, archivo y laboratorio |
-| `experience.js` | Encendido, transición con zoom y navegación entre pantallas |
-| `experience.css` | Calculadora, pantalla del menú y disposición de los módulos |
-| `recursos/foto-isaac.png` | Fotografía original proporcionada |
-| `tests/` | Pruebas de cálculos, interfaz y accesibilidad automática |
-
-La fotografía original se conserva. Los archivos históricos `qrcode.min.js` y su licencia se conservan del ZIP pero no se cargan: el certificado se abre mediante su enlace directo, sin presentarlo como verificación de autenticidad.
-
-## Comprobar cambios
-
-Para los cálculos, basta Node.js:
-
-```powershell
-npm test
-```
-
-Para las pruebas en navegador, instala las dependencias de desarrollo y utiliza Microsoft Edge instalado:
-
-```powershell
-npm ci
-npm run test:browser
-```
-
-La prueba levanta su propio servidor local y lo cierra al terminar. Guarda capturas e informe en `../revision-portafolio/validacion-calculadora/`. Incluye encendido, cancelación del zoom, movimiento reducido, navegación por pantallas, conservación de datos, pruebas adaptables y auditoría de accesibilidad. No usa tus sesiones de navegador ni publica datos. Los casos de evidencia de prueba se inyectan solo en la sesión de prueba y nunca modifican `datos.js`. Una auditoría automática de accesibilidad no sustituye una revisión humana completa.
-
-## Publicar en el repositorio existente
-
-Repositorio: [ISAACJC120/portafolio-estadistica](https://github.com/ISAACJC120/portafolio-estadistica). Sitio: [Portafolio de Estadística](https://isaacjc120.github.io/portafolio-estadistica/).
-
-Los archivos web y `recursos/` se encuentran en la raíz, junto con `.nojekyll`. Con Pages configurado desde `main` y `/(root)`, cada commit en esa rama actualiza el sitio. Para añadir trabajos basta editar `datos.js` y guardar con **Commit changes**. Conserva el historial; no uses force push. No subas `node_modules/`, capturas de prueba o el ZIP.
+Space Grotesk se distribuye localmente con la [licencia SIL Open Font License](LICENSE-Space-Grotesk.txt). Los archivos históricos de QR se conservan con su licencia original y no se cargan en la página.
 
 ## Referencias de diseño
 

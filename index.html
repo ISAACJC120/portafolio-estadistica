@@ -4,20 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Enciende la calculadora de ideas de Isaac Chávez. Portafolio, laboratorio de Estadística, documentos y perfil académico en una experiencia interactiva.">
-  <meta name="theme-color" content="#0a1010">
+  <meta name="theme-color" content="#080919">
   <title>Calculadora de ideas — Isaac Chávez</title>
   <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="./grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./experience.css">
+  <link rel="stylesheet" href="./orbita.css">
   <script src="./datos.js" defer></script>
   <script src="./estadistica.js" defer></script>
   <script src="./app.js" defer></script>
   <script src="./experience.js" defer></script>
+  <script defer src="./orbita.js"></script>
+  <script defer src="./asistente.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header"><div class="wrap header-inner">
-    <a class="brand" href="#inicio" aria-label="Isaac Chávez, volver a la calculadora"><span class="brand-mark" aria-hidden="true">i<span>c.</span></span><span class="brand-caption">ISAAC CHÁVEZ<br><span>CALCULADORA DE IDEAS</span></span></a>
+    <a class="brand" href="#inicio" aria-label="Isaac Chávez, volver a la calculadora"><svg class="brand-symbol" viewBox="0 0 44 44" aria-hidden="true"><g transform="skewX(-12) translate(6 0)"><rect x="2" y="20" width="9" height="17" rx="3" fill="#5de1ff"/><rect x="15" y="6" width="9" height="31" rx="3" fill="#a185ff"/><rect x="28" y="13" width="9" height="24" rx="3" fill="#f78ae0"/></g></svg><span class="brand-caption">Isaac Chávez<span>.</span></span></a>
     <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="nav" hidden>Menú <span aria-hidden="true">＋</span></button>
     <nav id="nav" aria-label="Navegación principal">
       <a href="#panel"><span>⌘</span> Inicio</a>
@@ -26,44 +30,50 @@
       <a href="#documentos"><span>03</span> Documentos</a>
       <a href="#perfil"><span>04</span> Perfil</a>
     </nav>
-    <div class="header-tools"><button class="icon-button" id="motion-toggle" aria-label="Pausar animaciones" aria-pressed="false" title="Pausar animaciones" hidden><span aria-hidden="true">Ⅱ</span></button><button class="icon-button" id="theme-toggle" aria-label="Activar modo claro" title="Activar modo claro" hidden><span aria-hidden="true">◐</span></button></div>
+    <div class="header-tools"><button id="voice-open" type="button" aria-label="Abrir asistente Atlas" aria-haspopup="dialog" hidden><span class="waveform" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Atlas</span></button><button class="icon-button" id="motion-toggle" aria-label="Pausar animaciones" aria-pressed="false" title="Pausar animaciones" hidden><span aria-hidden="true">Ⅱ</span></button><button class="icon-button" id="theme-toggle" aria-label="Activar modo claro" title="Activar modo claro" hidden><span aria-hidden="true">◐</span></button></div>
   </div></header>
   <main id="contenido" tabindex="-1">
     <section class="entry-scene" id="inicio" data-view="inicio" aria-labelledby="entry-title">
-      <div class="entry-grid" aria-hidden="true"></div>
+      <canvas id="cosmos" aria-hidden="true"></canvas>
       <div class="wrap entry-layout">
         <div class="entry-copy">
-          <p class="eyebrow"><span class="status-dot"></span> ESTADÍSTICA × EDUCACIÓN</p>
-          <h1 id="entry-title">Enciende <br>tu <em>curiosidad.</em></h1>
-          <p>Una calculadora. Cuatro formas de explorar<br class="desktop-break"> lo que estoy aprendiendo.</p>
-          <div class="entry-instruction"><span class="instruction-arrow" aria-hidden="true">↗</span><span>Pulsa <strong>ON</strong> y entra al portafolio.</span></div>
-          <a class="skip-intro" href="#panel">Entrar sin animación <span aria-hidden="true">→</span></a>
-          <div class="entry-signature"><span class="signature-line"></span><div><strong>Isaac Chávez</strong><span>Universidad Central del Ecuador · Cuarto semestre</span></div></div>
+          <p class="eyebrow"><span></span> Portafolio de Estadística</p>
+          <h1 id="entry-title">Enciende tu<br><em>curiosidad.</em></h1>
+          <p class="intro">Soy Isaac Chávez. Explora mis trabajos y descubre qué cuentan los datos en el laboratorio interactivo.</p>
+          <div class="entry-actions">
+            <a class="launch" id="launch" href="#panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0"/></svg> Encender</a>
+            <a class="skip-intro" href="#panel">Ir al menú <span aria-hidden="true">→</span></a>
+          </div>
         </div>
         <div class="calculator-stage">
           <div class="calculator-halo" aria-hidden="true"></div>
-          <div class="calculator-device" id="calculator-device">
-            <div class="device-top"><span class="device-brand">IC<span>.</span></span><div><span>STAT–04</span><small>CALCULADORA DE IDEAS</small></div><div class="solar-panel" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
-            <div class="lcd-frame"><div class="calculator-lcd" id="calculator-lcd"><div class="lcd-top"><span>UCE / ESTADÍSTICA</span><span class="lcd-battery" aria-hidden="true">▰</span></div><div class="lcd-main"><span class="lcd-zero" aria-hidden="true">0<span class="lcd-cursor">_</span></span><span class="lcd-message" id="lcd-message">TODO EMPIEZA<br>CON UNA IDEA.</span></div><div class="lcd-bottom"><span>PORTAFOLIO PERSONAL</span><span>2026–27</span></div></div></div>
-            <div class="device-power-row"><span class="device-mode" aria-hidden="true">SHIFT <i></i> ALPHA <i></i></span><a href="#panel" class="power-key" id="power-on" aria-label="ON — Encender el portafolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0"/></svg><span>ON</span></a></div>
+          <div class="device-stack">
+            <div class="calculator-device" id="calculator-device">
+            <div class="device-top"><span class="device-brand">IC<span>.</span></span><span>STAT–04</span><div class="solar-panel" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+            <div class="lcd-frame"><div class="calculator-lcd" id="calculator-lcd">
+              <div class="lcd-top"><span>Σ &nbsp; ESTADÍSTICA</span><span class="lcd-battery" aria-hidden="true">▮▮▮</span></div>
+              <div class="lcd-main"><svg viewBox="0 0 154 60" aria-hidden="true"><path class="guide" d="M2 52H152M77 0V57M5 38H149M5 24H149M5 10H149"/><path class="bells" d="M2 51 C53 51 51 6 77 6 S101 51 152 51"/><circle cx="77" cy="6" r="3.4"/></svg><span class="lcd-zero" id="reading" role="status">0</span></div>
+              <div class="lcd-bottom"><span id="lcd-message">PULSA ON PARA ENTRAR</span><span>2026–27</span></div>
+            </div></div>
+            <div class="device-power-row"><button id="reset-calc" hidden>AC</button><button id="del-calc" hidden aria-label="Borrar último dígito">DEL</button><a href="#panel" class="power-key" id="power-on" aria-label="ON — Encender el portafolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10M6.3 5.7a8 8 0 1 0 11.4 0"/></svg><span>ON</span></a></div>
             <nav class="function-keys" aria-label="Accesos directos de la calculadora"><a href="#evidencias" aria-label="Abrir Portafolio">PORT</a><a href="#laboratorio" aria-label="Abrir Laboratorio">LAB</a><a href="#documentos" aria-label="Abrir Documentos">DOC</a><a href="#perfil" aria-label="Abrir Perfil">INFO</a></nav>
-            <div class="number-keys" aria-hidden="true"><span>7</span><span>8</span><span>9</span><span class="operator-key">÷</span><span>4</span><span>5</span><span>6</span><span class="operator-key">×</span><span>1</span><span>2</span><span>3</span><span class="operator-key">−</span><span>0</span><span>·</span><span class="equals-key">=</span><span class="operator-key">+</span></div>
-            <div class="device-foot" aria-hidden="true"><i></i><span>OBSERVAR · ANALIZAR · INTERPRETAR</span><i></i></div>
+            <div class="number-keys" hidden></div>
+            <div class="device-foot" aria-hidden="true"><i></i><span>STATISTICAL &nbsp; / &nbsp; SYSTEM</span><i></i></div></div>
           </div>
-          <p class="device-caption"><span class="caption-line"></span> TU PUNTO DE PARTIDA</p>
+          <div class="turner" hidden><button type="button" aria-label="Girar a la izquierda">‹</button><span>Girar modelo</span><button type="button" aria-label="Girar a la derecha">›</button></div>
         </div>
       </div>
-      <div class="wrap entry-bottom"><span>APRENDER TAMBIÉN ES EXPLORAR.</span><span>DISEÑADO PARA LA CURIOSIDAD <span aria-hidden="true">✳</span></span></div>
+      <div class="wrap entry-bottom"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5zM6 11v6q6 5 12 0v-6M22 9v7"/></svg> Universidad Central del Ecuador</span><span>Cuarto semestre <b>✦</b> 2026 — 2027</span></div>
     </section>
     <div class="workspace" id="workspace">
       <div class="workspace-frame">
-        <div class="frame-top" aria-hidden="true"><span>IC. / STAT–04</span><span>LEARNING SYSTEM</span><span class="system-led"></span></div>
+        <div class="frame-top" aria-hidden="true"><span>IC. / STAT–04</span><span>PORTAFOLIO</span><span class="system-led"></span></div>
         <div class="workspace-screen">
-          <div class="screen-status"><a href="#panel" class="back-panel" aria-label="Volver al menú principal">← MENÚ</a><span id="screen-label">MENÚ PRINCIPAL</span><span class="screen-online"><i></i> ENCENDIDA</span></div>
+          <div class="screen-status"><a href="#panel" class="back-panel" aria-label="Volver al menú principal">← MENÚ</a><span id="screen-label">MENÚ PRINCIPAL</span><span class="screen-online"><i></i> EN LÍNEA</span></div>
           <section class="panel-view" id="panel" data-view="panel" aria-labelledby="panel-title">
             <div class="panel-welcome"><p class="eyebrow">HOLA, SOY ISAAC CHÁVEZ.</p><h2 id="panel-title">¿Qué quieres <br><em>explorar hoy?</em></h2><p>Elige un espacio. Sigue tu curiosidad.</p></div>
             <nav class="module-grid" aria-label="Espacios del portafolio">
-              <a class="module-key" href="#evidencias"><div class="module-top"><span>01 / MI APRENDIZAJE</span><span aria-hidden="true">▤</span></div><h3>Portafolio</h3><p>Cuaderno en Notion y evidencias por sección.</p><span class="module-arrow" aria-hidden="true">↗</span></a>
+              <a class="module-key" href="#evidencias"><div class="module-top"><span>01 / MI APRENDIZAJE</span><span aria-hidden="true">▤</span></div><h3>Portafolio</h3><p>Trabajos, mapas mentales y reflexiones.</p><span class="module-arrow" aria-hidden="true">↗</span></a>
               <a class="module-key module-lab" href="#laboratorio"><div class="module-top"><span>02 / EXPERIMENTA</span><span aria-hidden="true">ƒ(x)</span></div><h3>Laboratorio</h3><p>Juega con los datos. Entiende los resultados.</p><span class="module-arrow" aria-hidden="true">↗</span></a>
               <a class="module-key" href="#documentos"><div class="module-top"><span>03 / MI TRAYECTORIA</span><span aria-hidden="true">↳</span></div><h3>Documentos</h3><p>Hoja de vida y certificado de Power BI.</p><span class="module-arrow" aria-hidden="true">↗</span></a>
               <a class="module-key" href="#perfil"><div class="module-top"><span>04 / DETRÁS DE LOS DATOS</span><span aria-hidden="true">◎</span></div><h3>Sobre mí</h3><p>Informática, educación y ganas de aprender.</p><span class="module-arrow" aria-hidden="true">↗</span></a>
@@ -71,10 +81,10 @@
             <div class="panel-bottom"><span>ESTADÍSTICA APLICADA A LA EDUCACIÓN</span><span>UCE · 2026–2027</span></div>
           </section>
     <section class="section evidence-section" id="evidencias" data-view="evidencias" aria-labelledby="evidencias-titulo"><div class="wrap">
-      <div class="section-heading reveal"><p class="eyebrow"><span class="section-index">01 /</span> ARCHIVO DE APRENDIZAJE</p><div class="heading-row"><h2 id="evidencias-titulo">Un proceso.<br><em>Muchas maneras de aprender.</em></h2><p>Explora las secciones del portafolio. Cada evidencia conecta el trabajo realizado con su documento y su reflexión.</p></div></div>
-      <div class="archive-meta"><span><i class="status-dot"></i><strong id="evidence-total">0 evidencias enlazadas aquí</strong></span><a class="text-link" id="archive-notion" href="https://www.notion.so/Portafolio-Acad-mico-de-Matem-ticas-9253aaeec1224d49874f3a100d727688?source=copy_link" target="_blank" rel="noopener noreferrer">Consultar cuaderno en Notion ↗</a></div>
+      <div class="section-heading reveal"><p class="eyebrow"><span class="section-index">01 /</span> ARCHIVO DE APRENDIZAJE</p><div class="heading-row"><h2 id="evidencias-titulo">Mis <em>evidencias.</em></h2><p>Abre un apartado para consultar los trabajos y las reflexiones de cada tema.</p></div></div>
+      <div class="archive-meta"><span><i class="status-dot"></i><strong id="evidence-total">0 evidencias enlazadas aquí</strong></span><a class="text-link upload-link" href="./editor.html">＋ &nbsp; Subir evidencias</a></div>
       <div class="evidence-toolbar" id="evidence-toolbar" hidden><div class="search-field"><label for="evidence-search" class="sr-only">Buscar evidencias por título o tema</label><span aria-hidden="true">⌕</span><input type="search" id="evidence-search" placeholder="Buscar por título, tema o sección…" autocomplete="off"></div><div class="select-field"><label for="section-filter" class="sr-only">Filtrar por sección</label><select id="section-filter"><option value="">Todas las secciones</option></select></div><button class="button ghost" id="reset-filters" type="button">Restablecer</button></div>
-      <p class="search-status" id="search-status" role="status" hidden></p><div class="collection-grid" id="collection-grid"></div><noscript><p class="notice">Activa JavaScript para explorar el índice y el laboratorio. Los documentos y el portafolio de Notion siguen disponibles en los enlaces de esta página.</p></noscript><p class="archive-note" id="archive-note">Las secciones están preparadas para incorporar los enlaces directos a las evidencias. Los documentos existentes se consultan en Notion.</p>
+      <p class="search-status" id="search-status" role="status" hidden></p><div class="collection-grid" id="collection-grid"></div><noscript><p class="notice">Activa JavaScript para explorar el índice y el laboratorio. Los documentos siguen disponibles en los enlaces de esta página.</p></noscript><p class="archive-note" id="archive-note"></p>
     </div></section>
     <section class="section lab-section" id="laboratorio" data-view="laboratorio" aria-labelledby="lab-heading"><div class="wrap">
       <div class="section-heading reveal"><p class="eyebrow"><span class="section-index">02 /</span> APRENDER HACIENDO</p><div class="heading-row"><h2 id="lab-heading">Menos memorizar.<br><em>Más experimentar.</em></h2><p>Cambia los datos, descubre patrones y entiende qué hay detrás de cada resultado.</p></div></div>
@@ -82,16 +92,15 @@
         <div class="lab-results"><div class="panel-heading"><span class="micro">DE LOS NÚMEROS A LAS IDEAS</span><span class="micro accent">02 — RESULTADOS</span></div><p class="results-status" id="results-status" role="status" aria-live="polite">Activa JavaScript para calcular.</p><div class="metrics"><div class="metric"><span>MEDIA</span><output id="mean" tabindex="0" aria-label="Media">—</output><p>El punto de equilibrio</p></div><div class="metric"><span>MEDIANA</span><output id="median" tabindex="0" aria-label="Mediana">—</output><p>El centro de los datos</p></div><div class="metric"><span>MODA</span><output id="mode" tabindex="0" aria-label="Moda">—</output><p>Lo que más se repite</p></div></div><dl class="mini-metrics"><div><dt>Datos</dt><dd id="count">—</dd></div><div><dt>Mínimo</dt><dd id="minimum">—</dd></div><div><dt>Máximo</dt><dd id="maximum">—</dd></div><div><dt>Rango</dt><dd id="range">—</dd></div></dl><div class="insight"><span aria-hidden="true">↳</span><p id="lab-insight">Prueba el ejemplo base y compáralo con un valor extremo.</p></div></div>
       </div><div class="distribution" id="distribution" hidden><div class="distribution-heading"><div><span class="micro accent">03 — VISUALIZA</span><h3>Así se distribuyen tus datos.</h3></div><p id="chart-note"></p></div><div id="frequency-chart" class="frequency-chart" tabindex="0" role="img" aria-label="Gráfico de frecuencias. Los valores exactos están en la tabla siguiente."></div><details class="table-details"><summary>Ver tabla y procedimiento <span aria-hidden="true">＋</span></summary><p id="calculation-explanation"></p><div class="table-scroll" tabindex="0" role="region" aria-label="Tabla completa de frecuencias"><table><caption>Tabla de frecuencias de los datos introducidos</caption><thead><tr><th scope="col">Valor</th><th scope="col">Frecuencia</th><th scope="col">Porcentaje</th></tr></thead><tbody id="frequency-table"></tbody></table></div></details></div>
       <details class="theory-explorer"><summary>Explorar una distribución normal <span aria-hidden="true">＋</span></summary><div class="theory-content"><div><h3>¿Qué ocurre cuando los datos se dispersan?</h3><p>Mueve el control para cambiar la desviación estándar. La media permanece en cero y el área total de la distribución sigue siendo uno.</p></div>        <figure class="distribution-card" id="hero-visual"><div class="chart-top"><span class="eyebrow">UNA IDEA, MUCHAS POSIBILIDADES</span><span class="chart-symbol" aria-hidden="true">ƒ(x)</span></div><div class="plot-head"><span>Distribución normal</span><span class="mono">μ = 0</span></div>
-          <svg id="normal-chart" viewBox="0 0 480 290" role="img" aria-labelledby="normal-title normal-desc"><title id="normal-title">Densidad de una distribución normal</title><desc id="normal-desc">Curva ilustrativa centrada en cero. Al aumentar la desviación estándar, la distribución se ensancha y su pico disminuye. No representa calificaciones.</desc><defs><linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9f578" stop-opacity=".4"/><stop offset="1" stop-color="#b9f578" stop-opacity="0"/></linearGradient></defs><g class="plot-grid"><path d="M35 40H455M35 100H455M35 160H455M35 220H455M35 265H455M70 20V265M140 20V265M210 20V265M280 20V265M350 20V265M420 20V265"/></g><g id="normal-bars" aria-hidden="true"></g><path id="normal-area" d="M35 265 Q100 265 160 180 Q245 -60 330 180 Q390 265 455 265Z" fill="url(#curve-fill)"/><path id="normal-line" class="normal-line" d="M35 265 Q100 265 160 180 Q245 -60 330 180 Q390 265 455 265"/><path class="mean-line" d="M245 22V265"/><circle class="peak-dot" id="peak-dot" cx="245" cy="44" r="5"/><g class="plot-labels"><text x="35" y="284">−3</text><text x="245" y="284" text-anchor="middle">0</text><text x="455" y="284" text-anchor="end">3</text></g></svg>
+          <svg id="normal-chart" viewBox="0 0 480 290" role="img" aria-labelledby="normal-title normal-desc"><title id="normal-title">Densidad de una distribución normal</title><desc id="normal-desc">Curva ilustrativa centrada en cero. Al aumentar la desviación estándar, la distribución se ensancha y su pico disminuye. No representa calificaciones.</desc><defs><linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#62edfa" stop-opacity=".4"/><stop offset="1" stop-color="#62edfa" stop-opacity="0"/></linearGradient></defs><g class="plot-grid"><path d="M35 40H455M35 100H455M35 160H455M35 220H455M35 265H455M70 20V265M140 20V265M210 20V265M280 20V265M350 20V265M420 20V265"/></g><g id="normal-bars" aria-hidden="true"></g><path id="normal-area" d="M35 265 Q100 265 160 180 Q245 -60 330 180 Q390 265 455 265Z" fill="url(#curve-fill)"/><path id="normal-line" class="normal-line" d="M35 265 Q100 265 160 180 Q245 -60 330 180 Q390 265 455 265"/><path class="mean-line" d="M245 22V265"/><circle class="peak-dot" id="peak-dot" cx="245" cy="44" r="5"/><g class="plot-labels"><text x="35" y="284">−3</text><text x="245" y="284" text-anchor="middle">0</text><text x="455" y="284" text-anchor="end">3</text></g></svg>
           <div class="sigma-control" id="sigma-control" hidden><label for="sigma">Explora la dispersión <span aria-hidden="true">↔</span></label><div><input type="range" id="sigma" min="0.65" max="1.55" step="0.05" value="1"><output id="sigma-value" for="sigma">σ = 1,00</output></div></div><figcaption>MODELO ILUSTRATIVO <span aria-hidden="true">·</span> NO SON DATOS ACADÉMICOS</figcaption>
         </figure></div></details>
     </div></section>
           <section id="documentos" data-view="documentos" class="section documents-view" aria-labelledby="documents-title"><div class="wrap"><div class="section-heading"><p class="eyebrow"><span class="section-index">03 /</span> DOCUMENTOS Y ACCESOS</p><div class="heading-row"><h2 id="documents-title">Mi trayectoria,<br><em>a un clic.</em></h2><p>Abre cada documento en una pestaña nueva. Puedes volver aquí sin perder tu lugar.</p></div></div>    <section class="documents" aria-label="Accesos principales">
-      <a class="document-link" id="notion-link" href="https://www.notion.so/Portafolio-Acad-mico-de-Matem-ticas-9253aaeec1224d49874f3a100d727688?source=copy_link" target="_blank" rel="noopener noreferrer"><span class="document-icon" aria-hidden="true">▤</span><span><small>CUADERNO DIGITAL</small><strong>Mi portafolio en Notion</strong></span><span class="document-arrow" aria-hidden="true">↗</span></a>
       <a class="document-link" id="cv-link" href="https://drive.google.com/file/d/1NHvATTXsvqHeRpTMMopwavdzNLYsB3RX/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span class="document-icon" aria-hidden="true">↳</span><span><small>TRAYECTORIA ACADÉMICA</small><strong>Hoja de vida</strong></span><span class="document-arrow" aria-hidden="true">↗</span></a>
       <a class="document-link" id="certificate-link" href="https://drive.google.com/file/d/1VCEN4g-Rso3xqHl7Y8VoDvK5FZIxfyoo/view?usp=sharing" target="_blank" rel="noopener noreferrer"><span class="document-icon" aria-hidden="true">✳</span><span><small>FORMACIÓN COMPLEMENTARIA · 40 H</small><strong>Certificado de Power BI</strong></span><span class="document-arrow" aria-hidden="true">↗</span></a>
     </section>
-<p class="document-footnote">El portafolio en Notion reúne mi cuaderno de trabajo. Las evidencias por sección también tienen su propio espacio.</p><a class="text-link" href="#evidencias">Explorar las secciones del portafolio ↗</a></div></section><div data-view="perfil" class="profile-view">    <section class="section profile-section" id="perfil" aria-labelledby="perfil-titulo"><div class="wrap profile-grid"><div class="profile-portrait reveal"><div class="portrait-frame"><img src="./recursos/foto-isaac.png" alt="Isaac Chávez" width="720" height="860" loading="lazy" decoding="async"><span class="portrait-label mono">ISAAC CHÁVEZ / UCE</span></div><div class="portrait-caption"><span class="status-dot"></span> EDUCACIÓN + INFORMÁTICA + ESTADÍSTICA</div></div><div class="profile-copy reveal"><p class="eyebrow"><span class="section-index">03 /</span> DETRÁS DEL PORTAFOLIO</p><h2 id="perfil-titulo">Aprender hoy.<br><em>Enseñar mañana.</em></h2><p>Soy <strong>Isaac Chávez</strong>, estudiante de cuarto semestre de Pedagogía de las Ciencias Experimentales, Informática, en la Universidad Central del Ecuador.</p><p>Este espacio reúne mi proceso de aprendizaje en Estadística: organizar información, interpretar resultados y conectar el análisis de datos con mi futura labor docente.</p><div class="profile-tags"><span>Educación</span><span>Informática</span><span>Estadística</span><span>Power BI</span></div><a class="text-link" id="profile-cv" href="https://drive.google.com/file/d/1NHvATTXsvqHeRpTMMopwavdzNLYsB3RX/view?usp=sharing" target="_blank" rel="noopener noreferrer">Conocer mi trayectoria <span aria-hidden="true">↗</span></a><p class="faculty">Facultad de Filosofía, Letras y Ciencias de la Educación</p></div></div></section>
+<a class="text-link" href="#evidencias">Explorar las secciones del portafolio ↗</a></div></section><div data-view="perfil" class="profile-view">    <section class="section profile-section" id="perfil" aria-labelledby="perfil-titulo"><div class="wrap profile-grid"><div class="profile-portrait reveal"><div class="portrait-frame"><img src="./recursos/foto-isaac.png" alt="Isaac Chávez" width="720" height="860" loading="lazy" decoding="async"><span class="portrait-label mono">ISAAC CHÁVEZ / UCE</span></div><div class="portrait-caption"><span class="status-dot"></span> EDUCACIÓN + INFORMÁTICA + ESTADÍSTICA</div></div><div class="profile-copy reveal"><p class="eyebrow"><span class="section-index">04 /</span> DETRÁS DEL PORTAFOLIO</p><h2 id="perfil-titulo">Aprender hoy.<br><em>Enseñar mañana.</em></h2><p>Soy <strong>Isaac Chávez</strong>, estudiante de cuarto semestre de Pedagogía de las Ciencias Experimentales, Informática, en la Universidad Central del Ecuador.</p><p>Este espacio reúne mi proceso de aprendizaje en Estadística: organizar información, interpretar resultados y conectar el análisis de datos con mi futura labor docente.</p><div class="profile-tags"><span>Educación</span><span>Informática</span><span>Estadística</span><span>Power BI</span></div><a class="text-link" id="profile-cv" href="https://drive.google.com/file/d/1NHvATTXsvqHeRpTMMopwavdzNLYsB3RX/view?usp=sharing" target="_blank" rel="noopener noreferrer">Conocer mi trayectoria <span aria-hidden="true">↗</span></a><p class="faculty">Facultad de Filosofía, Letras y Ciencias de la Educación</p></div></div></section>
     <section class="contact-section" id="contacto" aria-labelledby="contacto-titulo"><div class="wrap contact-inner"><div><p class="eyebrow">EL CONOCIMIENTO CRECE CUANDO SE COMPARTE</p><h2 id="contacto-titulo">Sigamos <em>aprendiendo.</em></h2></div><a class="contact-link" href="https://github.com/ISAACJC120" target="_blank" rel="noopener noreferrer">Encuéntrame en GitHub <span aria-hidden="true">↗</span></a></div></section>
 </div>        </div>
         <div class="frame-bottom" aria-hidden="true"><span>ESTADÍSTICA / EDUCACIÓN</span><span>IC — 04</span></div>
@@ -100,5 +109,20 @@
     </div>
   </main>
   <footer class="site-footer"><div class="wrap footer-inner"><p><strong>IC.</strong> Isaac Chávez <span>© <span id="year">2026</span></span></p><span class="footer-caption">HECHO CON CURIOSIDAD Y UN POCO DE ESTADÍSTICA.</span><a href="https://github.com/ISAACJC120" target="_blank" rel="noopener noreferrer">GitHub ↗</a></div></footer>
+  <dialog id="reader" aria-labelledby="reader-name">
+    <div class="dialog-bar"><h2 id="reader-name">Documento</h2><button type="button" class="close-dialog" aria-label="Cerrar documento">×</button></div>
+    <iframe title="Vista previa del PDF"></iframe>
+    <a class="text-link" target="_blank" rel="noopener noreferrer">Abrir PDF en otra pestaña ↗</a>
+  </dialog>
+  <dialog id="atlas" aria-labelledby="atlas-name">
+    <div class="dialog-bar"><h2 id="atlas-name">Atlas</h2><button type="button" class="close-dialog" aria-label="Cerrar asistente">×</button></div>
+    <div class="orbit-core" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p id="atlas-answer" role="status">Soy Atlas, tu guía. Puedo abrir un apartado, buscar trabajos o explicarte los resultados del laboratorio.</p>
+    <div class="voice-actions"><button id="say">Escuchar</button><select id="speaker" aria-label="Voz de Atlas"><option value="">Voz automática</option></select></div>
+    <div class="questions"><button>Ver mapas mentales</button><button>¿Qué es la mediana?</button><button>Leer resultados</button></div>
+    <form id="ask"><label class="sr-only" for="question">Pregunta a Atlas</label><input id="question" maxlength="160" placeholder="Pregunta o escribe un comando" required autocomplete="off"><button type="submit" aria-label="Enviar pregunta">↑</button></form>
+    <button type="button" class="listen" id="listen" hidden>Usar micrófono</button>
+    <small id="voice-info"></small>
+  </dialog>
 </body>
 </html>

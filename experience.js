@@ -26,7 +26,7 @@
     active.portal?.remove();
     root.classList.remove("is-booting");
     power.removeAttribute("aria-busy");
-    document.getElementById("lcd-message").innerHTML = "TODO EMPIEZA<br>CON UNA IDEA.";
+    document.getElementById("lcd-message").innerHTML = "PULSA ON PARA ENTRAR";
   }
   function showRoute(initial = false) {
     cancelBoot();
@@ -68,7 +68,7 @@
     }
     power.setAttribute("aria-busy", "true");
     root.classList.add("is-booting");
-    document.getElementById("lcd-message").textContent = "BIENVENIDO, EXPLORADOR.";
+    document.getElementById("lcd-message").textContent = "INICIANDO SISTEMA…";
     const rect = lcd.getBoundingClientRect();
     const portal = document.createElement("div");
     portal.className = "zoom-portal";
@@ -95,12 +95,13 @@
       boot = null;
       root.classList.remove("is-booting");
       power.removeAttribute("aria-busy");
-      document.getElementById("lcd-message").innerHTML = "TODO EMPIEZA<br>CON UNA IDEA.";
+      document.getElementById("lcd-message").innerHTML = "PULSA ON PARA ENTRAR";
       location.hash = "panel";
       await portal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).finished;
       portal.remove();
     } catch { /* Escape, navegación o movimiento reducido cancelan sin dejar capas. */ }
   }
+  document.getElementById("launch").addEventListener("click", encender);
   power.addEventListener("click", encender);
   window.addEventListener("hashchange", () => showRoute());
   window.addEventListener("resize", () => {

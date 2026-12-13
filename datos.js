@@ -2,8 +2,6 @@
 window.PORTAFOLIO = {
   periodo: "2026–2027",
   hojaDeVidaUrl: "https://drive.google.com/file/d/1NHvATTXsvqHeRpTMMopwavdzNLYsB3RX/view?usp=sharing",
-  // Se conserva el enlace actual por indicación de Isaac. Sustituir cuando corresponda.
-  notionUrl: "https://www.notion.so/Portafolio-Acad-mico-de-Matem-ticas-9253aaeec1224d49874f3a100d727688?source=copy_link",
   certificadoUrl: "https://drive.google.com/file/d/1VCEN4g-Rso3xqHl7Y8VoDvK5FZIxfyoo/view?usp=sharing",
   secciones: [
     { id: "laboratorios", nombre: "Laboratorios", icono: "⌘", descripcion: "Explorar conceptos a través de la práctica y el análisis de datos.", reflexion: "" },
@@ -16,10 +14,5 @@ window.PORTAFOLIO = {
     { id: "glosario", nombre: "Glosario", icono: "Aa", descripcion: "El lenguaje de la estadística, organizado para su consulta.", reflexion: "" },
     { id: "otros", nombre: "Otros trabajos", icono: "＋", descripcion: "Otras actividades y recursos indicados por el docente.", reflexion: "" }
   ],
-  // Añade los PDF reales aquí. "seccion" debe coincidir con un id de la lista anterior.
-  // Ejemplo de estructura (no se muestra hasta que lo añadas):
-  // { seccion: "deberes", numero: "01", titulo: "Título real", fecha: "2026-12-11",
-  //   descripcion: "Qué contiene el trabajo", url: "https://drive.google.com/file/d/ID/view",
-  //   reflexion: "Qué aprendí, qué corregí y dónde puedo aplicarlo." }
   evidencias: []
 };

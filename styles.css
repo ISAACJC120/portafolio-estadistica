@@ -1,34 +1,35 @@
+@font-face{font-family:Space;src:url("./grotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
 /* Diseño original. Variables compartidas por ambos temas. */
 :root {
   color-scheme:dark;
-  --bg:#0a1010;
-  --surface:#111a19;
-  --raised:#172220;
-  --soft:#0e1715;
-  --ink:#f0f3e9;
-  --muted:#a5b3aa;
-  --subtle:#8b9c91;
-  --line:#2a3931;
-  --accent:#bbf58a;
-  --accent-ink:#baf488;
-  --on-accent:#15220f;
-  --header:#0a1010ed;
+  --bg:#080919;
+  --surface:#12132a;
+  --raised:#1a1c39;
+  --soft:#0e1025;
+  --ink:#f6f6ff;
+  --muted:#bfc3e0;
+  --subtle:#a1a9ca;
+  --line:#323653;
+  --accent:#75edff;
+  --accent-ink:#78eaff;
+  --on-accent:#101427;
+  --header:#080919ed;
   --radius:14px
 }
 :root[data-theme=light] {
   color-scheme:light;
-  --bg:#f6f7ef;
+  --bg:#f5f6ff;
   --surface:#fff;
-  --raised:#e9efdf;
-  --soft:#f0f3e8;
-  --ink:#17251c;
-  --muted:#4d6051;
-  --subtle:#546754;
-  --line:#cbd7c5;
-  --accent:#bbf58a;
-  --accent-ink:#365c1d;
-  --on-accent:#15220f;
-  --header:#f6f7eff2
+  --raised:#eaecff;
+  --soft:#eef0ff;
+  --ink:#1d1b39;
+  --muted:#494c6d;
+  --subtle:#4e5274;
+  --line:#cdd2ee;
+  --accent:#75edff;
+  --accent-ink:#4f37af;
+  --on-accent:#101427;
+  --header:#f5f6fff2
 }
 * {
   box-sizing:border-box
@@ -41,7 +42,7 @@ body {
   margin:0;
   background:var(--bg);
   color:var(--ink);
-  font-family:"Segoe UI",Arial,sans-serif;
+  font-family:Space,"Segoe UI",Arial,sans-serif;
   font-size:16px;
   line-height:1.65
 }
@@ -173,8 +174,8 @@ button {
   color:var(--on-accent)
 }
 .primary:hover {
-  background:#d3ffa9;
-  box-shadow:0 4px 22px #b9f57820
+  background:#98f3ff;
+  box-shadow:0 4px 22px #7ce3ff20
 }
 .ghost {
   background:transparent;
@@ -556,7 +557,7 @@ button {
   align-items:center;
   background:var(--accent);
   color:var(--on-accent);
-  border:1px solid #cfff9d;
+  border:1px solid #d4faff;
   border-radius:9px;
   padding:16px 21px;
   max-width:325px;
@@ -1179,7 +1180,7 @@ th {
   position:absolute;
   left:24px;
   bottom:24px;
-  background:#0a1010e8;
+  background:#080919e8;
   color:#e5eddf;
   padding:8px 12px;
   font-size:9px;
@@ -1868,7 +1869,7 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
   }
   body {
     background:#fff;
-    color:#17251c
+    color:#1d1b39
   }
   .site-header,.hero-art,.hero-actions,.header-tools,.reading-progress,.lab-actions,.example-buttons,.contact-section,.evidence-toolbar,.hero-glow,.site-footer a {
     display:none
@@ -1899,16 +1900,16 @@ html[data-motion=off] *,html[data-motion=off] *::before,html[data-motion=off] *:
   }
   .lab-results,.lab-section,.lab-input,.metric,.documents,.collection,.distribution {
     background:#fff;
-    color:#17251c
+    color:#1d1b39
   }
   .hero-copy h1 em,h2 em,.accent,.metric output {
-    color:#365c1d
+    color:#4f37af
   }
   .hero-intro,p,.collection-count {
-    color:#4d6051
+    color:#494c6d
   }
   .hero-signature strong {
-    color:#17251c
+    color:#1d1b39
   }
   .section-heading {
     margin-bottom:20px

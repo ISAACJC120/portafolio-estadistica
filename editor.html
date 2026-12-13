@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; frame-src blob:; form-action 'none'; base-uri 'none'">
+  <title>Subir evidencias — Isaac Chávez</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./editor.css">
+  <script defer src="./datos.js"></script>
+  <script defer src="./editor.js"></script>
+</head>
+<body>
+<main>
+  <header><a href="./#evidencias" id="back">← Volver al portafolio</a><span>Isaac Chávez</span></header>
+  <p class="eyebrow">EDICIÓN DEL AUTOR</p>
+  <h1>Subir evidencias</h1>
+  <p>Elige un apartado y añade varios PDF a la vez. También puedes usar un enlace de Drive por trabajo.</p>
+  <noscript>Activa JavaScript para cargar los documentos.</noscript>
+  <form id="editor" autocomplete="off">
+    <fieldset id="inputs" disabled>
+      <legend class="sr-only">Preparar los documentos</legend>
+      <label for="group">Apartado</label><select id="group"></select>
+      <label class="drop" id="drop">
+        <span aria-hidden="true">↑</span>
+        <strong>Seleccionar PDF o arrastrarlos aquí</strong>
+        <small>Hasta 20 MB por PDF y 60 MB por lote</small>
+        <input id="files" type="file" multiple accept=".pdf,application/pdf">
+      </label>
+      <div class="line"><button type="button" id="add">＋ Añadir enlace de Drive</button><span id="counter" role="status"></span></div>
+      <div id="rows"></div>
+      <label for="reflection">Reflexión del apartado</label>
+      <textarea id="reflection" rows="3" maxlength="2500" placeholder="¿Qué aprendí y cómo puedo aplicarlo?"></textarea>
+      <section>
+        <h2>Publicar en GitHub</h2>
+        <p>Los documentos y los textos serán públicos en tu portafolio y en el historial del repositorio. Para la rúbrica, incluye también el enlace de lectura de cada PDF en Drive.</p>
+        <details>
+          <summary>¿Cómo autorizo la subida?</summary>
+          <p>En GitHub, crea un <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">token de acceso específico ↗</a> con caducidad breve. Selecciona <b>Only select repositories</b> y elige únicamente <b>portafolio-estadistica</b>. En <b>Contents</b> elige <b>Read and write</b>. Ese permiso permite modificar el contenido de este repositorio.</p>
+          <p>Usa el token solo en este formulario del sitio oficial. Se envía a la API de GitHub al publicar y se borra del campo. No lo añadas a los documentos ni al código.</p>
+        </details>
+        <label for="access">Token de GitHub del autor</label>
+        <input type="password" id="access" required autocomplete="off" placeholder="github_pat_…" spellcheck="false">
+        <label class="approve"><input type="checkbox" required id="approve"> He revisado los documentos y quiero hacerlos públicos.</label>
+        <button class="publish" type="submit" id="send">Publicar evidencias</button>
+      </section>
+    </fieldset>
+    <p role="status" id="state">Cargando el archivo…</p>
+    <a id="result" hidden>Ver actualización en GitHub ↗</a>
+  </form>
+</main>
+<dialog aria-label="Vista previa del documento"><button type="button" id="close">Cerrar vista previa ×</button><iframe title="PDF seleccionado"></iframe></dialog>
+<template id="row">
+  <article>
+    <div class="line"><strong class="filename"></strong><div><button class="preview" type="button">Ver PDF</button> <button class="remove" type="button">Quitar</button></div></div>
+    <div class="columns">
+      <label>N.º<input data-field="numero" inputmode="numeric" required pattern="[0-9]{1,4}" maxlength="4"></label>
+      <label>Título<input data-field="titulo" required maxlength="160" pattern=".*\S.*"></label>
+      <label>Fecha del trabajo<input type="date" data-field="fecha"></label>
+    </div>
+    <label>Enlace de Drive<input data-field="url" type="url" placeholder="https://drive.google.com/file/d/…/view"></label>
+    <details>
+      <summary>Descripción y reflexión individual</summary>
+      <label>Descripción<textarea data-field="descripcion" rows="2" maxlength="1000"></textarea></label>
+      <label>Lo que aprendí<textarea data-field="reflexion" rows="2" maxlength="1800"></textarea></label>
+    </details>
+  </article>
+</template>
+</body>
+</html>
