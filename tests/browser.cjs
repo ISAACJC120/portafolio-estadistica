@@ -256,6 +256,61 @@ const server = http.createServer((req, res) => {
     assert.ok(await clipsPage.evaluate(()=>window.recordings.every(c=>c.player.paused)));
     await clipsPage.close();
     report.checks.push('Reproducción de las 16 grabaciones, sincronización del laboratorio, velocidad y silencio');
+    // La lectura personalizada usa el motor de audio real y un solo archivo fijo.
+    const labVoice=await browser.newPage({reducedMotion:'reduce',viewport:{width:390,height:850}});
+    const requests=[];
+    labVoice.on('pageerror',error=>errors.push(error.message));
+    await labVoice.addInitScript(()=>{
+      window.playedReports=[];
+      const original=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(...args){
+        window.playedReports.push(this);
+        return original.apply(this,args);
+      };
+    });
+    await labVoice.goto(base+'/#laboratorio');
+    await labVoice.waitForLoadState('networkidle');
+    labVoice.on('request',r=>requests.push([r.method(),r.url()]));
+    await labVoice.click('#lab-steps');
+    const custom=async txt=>{
+      await labVoice.fill('#data-input',txt);
+      await labVoice.click('#stats-form button[type=submit]');
+    };
+    const started=n=>labVoice.waitForFunction(count=>window.playedReports.length===count,n,{timeout:5200});
+    await custom('2,5 3,5 4 10');
+    await started(1);
+    const firstReport=await labVoice.evaluate(()=>{
+      const node=window.playedReports[0],buf=node.buffer;
+      const raw=buf.getChannelData(0);
+      return {seconds:buf.duration,audible:raw.some(x=>Math.abs(x)>.1),state:node.context.state};
+    });
+    assert.equal(firstReport.audible,true);
+    assert.equal(firstReport.state,'running');
+    assert.ok(firstReport.seconds>12 && firstReport.seconds<45);
+    await labVoice.locator('#lab-script li.current-step:nth-child(2)').waitFor({timeout:14500});
+    assert.match(await labVoice.locator('#lab-script .current-step').textContent(),/3,75/);
+    await labVoice.fill('#data-input','-3 -1 -1 5');
+    assert.equal(await labVoice.evaluate(()=>window.playedReports[0].onended===null),true);
+    await labVoice.click('#stats-form button[type=submit]');
+    await started(2);
+    await labVoice.keyboard.press('Escape');
+    assert.equal(await labVoice.locator('#lab-script .current-step').count(),0);
+    await labVoice.click('#lab-play');await started(3);
+    await labVoice.click('#voice-toggle');
+    await custom('8 8 8');
+    assert.equal(await labVoice.evaluate(()=>window.playedReports.length),3);
+    await labVoice.click('#lab-play');await started(4);
+    await labVoice.keyboard.press('Escape');
+    await labVoice.click('#voice-toggle');
+    await labVoice.click('#voice-open');
+    await labVoice.getByRole('button',{name:'Leer resultados',exact:true}).click();
+    await started(5);
+    await labVoice.keyboard.press('Escape');
+    // Edge puede recargar el icono al cerrar el diálogo. Comprobar cada otra solicitud.
+    const audioRequests=requests.filter(([method,url])=>method!=='GET'||url!==base+'/favicon.svg');
+    assert.deepEqual(audioRequests,[['GET',base+'/atlas-cifras.mp3']]);
+    await labVoice.close();
+    report.checks.push('Datos propios en móvil con voz local, resaltado, edición, silencio, repetición y una única descarga sin enviar cifras');
     const speech = await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce',deviceScaleFactor:1.25});
     await speech.addInitScript(()=>{
       const synth=new EventTarget();
