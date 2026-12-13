@@ -218,6 +218,11 @@ const server = http.createServer((req, res) => {
       Object.defineProperty(window,'SpeechSynthesisUtterance',{value:class {constructor(text){this.text=text}}});
       window.spoken=spoken;
     });
+    // Las pruebas de síntesis se ejecutan también cuando hay grabaciones instaladas.
+    await speech.route('**/voz-atlas.js*',async route=>{
+      const response=await route.fetch();
+      await route.fulfill({response,body:await response.text()+'\nwindow.AtlasVoz.audios={};'});
+    });
     const voicePage=await speech.newPage();
     voicePage.on('pageerror',e=>errors.push(e.message));
     const lines=async()=>voicePage.evaluate(()=>window.spoken);
@@ -317,6 +322,49 @@ const server = http.createServer((req, res) => {
     assert.equal(await voicePage.locator('#voice-style').inputValue(),'natural');
     await voicePage.locator('#question').fill('abrir laboratorio');await voicePage.locator('#question').press('Enter');
     assert.equal((await lines()).length,1);
+    // Una prueba aislada del reproductor sin enviar datos ni descargar audios.
+    await voicePage.evaluate(()=>localStorage.removeItem('atlas-speaker'));
+    await voicePage.goto(base+'/');
+    await voicePage.setViewportSize({width:320,height:800});
+    await voicePage.evaluate(()=>{
+      window.clips=[];
+      Object.assign(window.AtlasVoz.audios,{bienvenida:'atlas-bienvenida.mp3',laboratorio:'atlas-laboratorio.mp3',base:'atlas-base.mp3'});
+      window.Audio=class {
+        constructor(file){ this.file=file;window.clips.push(this) }
+        play(){ this.onplaying?.();return Promise.resolve() }
+        pause(){ this.stopped=true }
+        removeAttribute(){}
+        load(){}
+      };
+    });
+    await press('#power-on');
+    await voicePage.locator('html[data-view="panel"]').waitFor();
+    assert.equal(await voicePage.evaluate(()=>window.clips[0].file),'./atlas-bienvenida.mp3');
+    assert.deepEqual(await lines(),[]);
+    const size=selector=>voicePage.locator(selector).evaluate(el=>parseFloat(getComputedStyle(el).fontSize));
+    assert.ok(await size('.back-start')>=16 && await size('.workspace-off a')>=16);
+    await press('#type-size');
+    assert.ok(await size('.back-start')>=18);
+    await press('.module-key[href="#laboratorio"]');
+    assert.equal(await voicePage.evaluate(()=>window.clips[0].stopped),true);
+    await press('[data-example="base"]');
+    assert.equal(await voicePage.evaluate(()=>window.clips.at(-1).file),'./atlas-base.mp3');
+    await voicePage.evaluate(()=>{const player=window.clips.at(-1);player.duration=20;player.currentTime=19;player.ontimeupdate()});
+    assert.ok(await voicePage.locator('#lab-script li:last-child').evaluate(el=>el.classList.contains('current-step')));
+    await voicePage.evaluate(()=>window.clips.at(-1).onerror());
+    assert.match(await lastLine(),/Análisis completo/);
+    await voicePage.keyboard.press('Escape');
+    await press('#lab-play');
+    await press('#voice-toggle');
+    assert.equal(await voicePage.evaluate(()=>window.clips.at(-1).stopped),true);
+    await voicePage.reload();
+    assert.equal(await voicePage.locator('#type-size').getAttribute('aria-pressed'),'true');
+    assert.ok(await voicePage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await press('.workspace-off a');
+    await voicePage.locator('html[data-view="inicio"]').waitFor();
+    assert.deepEqual(await lines(),[]);
+    report.checks.push('Lectura ampliada a 320 px, vuelta a la calculadora y preferencia persistente');
+    report.checks.push('MP3 simulado de bienvenida y laboratorio, resaltado, interrupción y recuperación con voz del navegador');
     await speech.close();
     report.checks.push('Giro de −57° a 57° en móvil y escritorio, 23 teclas y lectura accesibles en cada posición');
     report.checks.push('Narración simulada de cuatro módulos, informes de voz por cálculo, pasos, cancelación, silencio y preferencias persistentes');
@@ -326,6 +374,7 @@ const server = http.createServer((req, res) => {
     await animated.goto(base);
     await animated.locator('#power-on').click();
     await animated.locator('.zoom-portal').waitFor({ state: 'attached' });
+    assert.equal(await animated.locator('.zoom-portal .signal-logo i').count(),3);
     await animated.locator('html[data-view="panel"]').waitFor();
     await animated.locator('.zoom-portal').waitFor({ state: 'detached' });
     assert.equal(await animated.locator('#panel').isVisible(), true);
