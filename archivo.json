@@ -1,4 +1,28 @@
 {
-  "evidencias": [],
-  "reflexiones": {}
+  "evidencias": [
+    {
+      "seccion": "mapas-mentales",
+      "numero": "01",
+      "titulo": "MAPA DE TENDECIA CENTRAL Y MEDIDAS DE DISPERCION",
+      "fecha": "",
+      "unidad": "1",
+      "url": "https://drive.google.com/file/d/1Xr2Kr3x7xiMYzb3F9IbN7UWpg8t3eV3D/view?usp=sharing",
+      "descripcion": "",
+      "reflexion": "",
+      "pdf": "pdf/mapas-mentales/Mapasmentales_01_MAPA-DE-TENDECIA-CENTRAL-Y-MEDIDAS-DE-DISPERCION_SinFecha_Chavez.pdf"
+    },
+    {
+      "seccion": "mapas-mentales",
+      "numero": "02",
+      "titulo": "MAPA DE TENDENCIA CENTRAL Y MEDIDAS DE DISPERSIÓN",
+      "fecha": "",
+      "unidad": "1",
+      "url": "https://drive.google.com/file/d/1Xr2Kr3x7xiMYzb3F9IbN7UWpg8t3eV3D/view?usp=sharing",
+      "descripcion": "",
+      "reflexion": ""
+    }
+  ],
+  "reflexiones": {
+    "mapas-mentales": "Qué aprendí:\nComprendí que para analizar datos no basta con hallar un valor central representativo (media, mediana y moda), sino que también es clave medir qué tan dispersos o variables son entre sí (rango, varianza y desviación estándar), adaptando las fórmulas según se trate de datos sueltos o agrupados por intervalos.\n\nCómo lo aplico:\nLo aplico al evaluar resultados de encuestas, calificaciones o tiempos de un proceso: uso la tendencia central para identificar el rendimiento o comportamiento habitual de un grupo, y la dispersión para saber si los resultados son consistentes o si existen diferencias muy marcadas que requieran atención."
+  }
 }
