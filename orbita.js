@@ -166,3 +166,101 @@
   document.addEventListener('visibilitychange',layout);
   layout();
 })();
+
+// Carcasa tridimensional. La tapa gráfica queda siempre detrás del teclado accesible.
+(() => {
+  "use strict";
+  const rig=document.querySelector('.device-rig'),face=rig.querySelector('.device-stack');
+  const canvas=rig.querySelector('canvas'),ctx=canvas.getContext("2d"),root=document.documentElement;
+  if(!ctx||!window.DOMMatrix)return;
+  let request=0,until=0;
+  const pi=Math.PI;
+  function paint(time){
+    request=0;
+    if(document.hidden||root.dataset.view!=='inicio')return;
+    const w=face.offsetWidth,h=face.offsetHeight,d=w/20;
+    if(!w||!h)return;
+    const scale=Math.min(devicePixelRatio||1,2);
+    const cw=Math.round(w*1.5*scale),ch=Math.round(h*1.5*scale);
+    if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+    ctx.setTransform(scale,0,0,scale,cw/2,ch/2);
+    ctx.clearRect(-w,-h,2*w,2*h);
+    const m=new DOMMatrix(getComputedStyle(face).transform);
+    // Proyección con el mismo origen, matriz y distancia focal que la cara CSS.
+    function ring(z,inset){
+      const points=[];
+      for(let c=0;c<4;c++){
+        const r=d*(c<2?1.55:2);
+        const cx=(c===0||c===3?-1:1)*(w/2-r),cy=(c<2?-1:1)*(h/2-r);
+        for(let i=0;i<=10;i++){
+          const a=(c+2+i/10)*pi/2;
+          const p=m.transformPoint({x:cx+Math.cos(a)*(r-inset*d),y:cy+Math.sin(a)*(r-inset*d),z:z*d});
+          const k=1150/(1150-p.z);
+          points.push([p.x*k,p.y*k]);
+        }
+      }
+      return points;
+    }
+    function fill(poly,color){
+      ctx.beginPath();
+      for(const point of poly)ctx.lineTo(...point);
+      ctx.closePath();ctx.fillStyle=color;ctx.fill();
+    }
+    // Secciones transversales de la base, junta, banda luminosa y bisel.
+    const sections=[[-1.48,.34,'#110e2b'],[-1.39,.13,'#444170'],[-1.26,.04,'#8983c3'],[-1.13,.02,'#1a1739'],[-.97,.02,'#302b5a'],[-.87,.02,'#8272e5'],[-.8,.02,'#211d46'],[-.35,.01,'#34345f'],[-.19,-.025,'#736eae'],[-.09,-.02,'#b0adec'],[0,0,'#615e98']];
+    for(const [z,padding,middle] of sections){
+      const grad=ctx.createLinearGradient(-w*.36,-h*.5,w*.36,h*.5);
+      grad.addColorStop(0,'#a6a5dc');grad.addColorStop(.15,middle);
+      grad.addColorStop(.67,z===-.87?'#82faff':middle);grad.addColorStop(1,'#15152c');
+      fill(ring(z,padding),grad);
+    }
+    rig.classList.add('modeled');
+    if(time<until)request=requestAnimationFrame(paint);
+  }
+  function schedule(ms=0){
+    until=Math.max(until,performance.now()+ms);
+    if(!request)request=requestAnimationFrame(paint);
+  }
+  new ResizeObserver(()=>schedule()).observe(face);
+  new MutationObserver(()=>schedule(face.classList.contains('dragging')||root.dataset.motion==='off'?0:540)).observe(face,{attributes:true,attributeFilter:['style','class']});
+  new MutationObserver(()=>schedule()).observe(root,{attributes:true,attributeFilter:['data-view','class']});
+  document.addEventListener('visibilitychange',()=>schedule());
+  face.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse'||root.dataset.motion==='off')return;
+    const box=face.getBoundingClientRect();
+    rig.style.setProperty('--shine-x',100*(event.clientX-box.left)/box.width+'%');
+    rig.style.setProperty('--shine-y',100*(event.clientY-box.top)/box.height+'%');
+  });
+  schedule();
+})();
+
+// Núcleo de Jarvis, activo solo cuando el diálogo está abierto.
+(() => {
+  const dialog=document.getElementById('atlas'),root=document.documentElement;
+  const ctx=dialog.querySelector('canvas').getContext('2d');
+  if(!ctx)return;
+  const points=Array.from({length:420},(_,i)=>{
+    const y=(i+.5)/210-1,r=Math.sqrt(1-y*y),a=i*2.399963;
+    return [r*Math.cos(a),y,r*Math.sin(a)];
+  });
+  let frame,last=-100;
+  function render(ms){
+    if(!dialog.open||document.hidden)return;
+    if(ms-last>=42){
+      const t=ms/1000,c=Math.cos(t*.65),s=Math.sin(t*.65);
+      const talk=dialog.classList.contains('speaking')&&root.dataset.motion==='on';
+      ctx.clearRect(0,0,336,220);
+      for(const [x,y,z] of points){
+        const dz=x*s+z*c,r=78+(talk?6*Math.sin(14*t+6*y):2*Math.sin(3*t+8*y));
+        ctx.globalAlpha=.5+dz*.4;ctx.fillStyle=y>.35?'#ff92e4':dz>.25?'#b6fbff':'#afa1ff';
+        ctx.beginPath();ctx.arc(168+r*(x*c-z*s),110+r*y,1.8+dz*.95,0,2*Math.PI);ctx.fill();
+      }
+      ctx.globalAlpha=1;last=ms;
+    }
+    if(root.dataset.motion==='on')frame=requestAnimationFrame(render);
+  }
+  function refresh(){cancelAnimationFrame(frame);last=-100;frame=requestAnimationFrame(render)}
+  new MutationObserver(refresh).observe(dialog,{attributes:true,attributeFilter:['open']});
+  new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['data-motion']});
+  document.addEventListener('visibilitychange',refresh);
+})();

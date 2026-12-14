@@ -1,4 +1,4 @@
-/* Narración de los resultados a partir de una sola pista de voz de Atlas.
+/* Narración de los resultados a partir de una sola pista de voz de Jarvis.
    Las marcas son milisegundos en atlas-cifras.mp3. No se envían valores al servidor. */
 (function (root) {
   'use strict';

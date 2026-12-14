@@ -1,6 +1,6 @@
 # Portafolio de Estadística de Isaac Chávez
 
-[Entrar al portafolio](https://isaacjc120.github.io/portafolio-estadistica/) · [Publicar evidencias](https://isaacjc120.github.io/portafolio-estadistica/editor.html) · [Guía para ocho mapas mentales](GUIA-EVIDENCIAS.md)
+[Entrar al portafolio](https://isaacjc120.github.io/portafolio-estadistica/)
 
 El botón **ON** abre el panel con un acercamiento a la pantalla. Las teclas numéricas sirven para operaciones sencillas. Arrastra la carcasa o usa las flechas para girar el modelo. La calculadora gira como una sola superficie en perspectiva. El grosor se dibuja con sombras exteriores detrás de la pantalla y las teclas. La pausa y la preferencia de movimiento reducido detienen la animación y omiten el zoom.
 
@@ -9,41 +9,49 @@ El botón **ON** abre el panel con un acercamiento a la pantalla. Las teclas num
 - **Documentos** da acceso a la hoja de vida y al certificado de Power BI.
 - **Perfil** presenta al autor y su trayectoria académica.
 
+## Jarvis · Versión 5
+
+En **Portafolio** elige una de las cuatro unidades. **Todo el curso** restablece la búsqueda y los filtros y despliega los apartados con evidencias, incluidas las que aún no tienen unidad. Los apartados vacíos se quedan plegados.
+
+En **Laboratorio** puedes alternar entre **Por valor** e **Histograma**. Toca una barra o enfócala con Tab para ver sus límites, frecuencia y porcentaje. Cada valor se cuenta una vez. En **Modo desafío**, Entrenamiento cubre cinco preguntas de la unidad elegida, Contrarreloj propone cinco en un minuto y Desafío final mezcla dos de cada unidad. El reloj corre también durante las explicaciones. Salir de Contrarreloj cancela esa ronda. La mejor marca por modalidad y las insignias se guardan en el navegador.
+
+En **Jarvis** puedes escribir «unidad dos», «todo el curso», «histograma» o «modo desafío». Los nombres internos de archivos y preferencias de voz se conservan por compatibilidad.
+
 ## Lectura y navegación
 
 En el panel y en cada sección, **A+** amplía los textos un 15 %. Pulsa **A−** para volver al tamaño habitual. El navegador recuerda la elección. Para regresar al inicio usa **Volver a la calculadora**. Puedes omitir el encendido con **Ir al menú** o desactivar las animaciones con la pausa de la barra superior.
 
-## Voz de Atlas
+## Voz de Jarvis
 
-Atlas te da la bienvenida al pulsar **ON** o **Encender**. Anuncia los cuatro módulos cuando los eliges y explica el procedimiento al seleccionar un ejemplo o pulsar **Analizar datos**. Pulsa **Ver explicación** para seguir cada paso por escrito. Puedes detener la voz con Escape, repetir la explicación o silenciar la narración automática con el altavoz de la barra superior.
+Jarvis te da la bienvenida al pulsar **ON** o **Encender**. Anuncia los cuatro módulos cuando los eliges y explica el procedimiento al seleccionar un ejemplo o pulsar **Analizar datos**. Pulsa **Ver explicación** para seguir cada paso por escrito. Puedes detener la voz con Escape, repetir la explicación o silenciar la narración automática con el altavoz de la barra superior.
 
 ### Narración en español latino
 
-La selección inicial **Atlas · Español latino** reproduce 16 grabaciones fijas y una pista de segmentos de voz sintética de [Fish Audio](https://fish.audio/es/m/21adf3cda02a4aa88dc593353cc9d715/) para este portafolio académico personal. Incluyen la bienvenida, cuatro módulos, los tres ejemplos, las definiciones de media, mediana, moda y rango, los accesos a mapas mentales y carga de evidencias, la presentación y la prueba de voz. Los ejemplos resaltan el paso correspondiente según las pausas de cada grabación.
+La selección inicial **Jarvis · Español latino** reproduce 16 grabaciones fijas y una pista de segmentos de voz sintética de [Fish Audio](https://fish.audio/es/m/21adf3cda02a4aa88dc593353cc9d715/) para este portafolio académico personal. Incluyen la bienvenida, cuatro módulos, los tres ejemplos, las definiciones de media, mediana, moda y rango, los accesos a mapas mentales y carga de evidencias, la presentación y la prueba de voz. Los ejemplos resaltan el paso correspondiente según las pausas de cada grabación.
 
-En **Atlas** pulsa **Escuchar** para oír la presentación. Elige **Original**, **Ágil** o **Pausado** para cambiar el ritmo. Si eliges una voz española del navegador, esta leerá también los textos fijos. El navegador recuerda la selección y el silencio.
+En **Jarvis** pulsa **Escuchar** para oír la presentación. Elige **Original**, **Ágil** o **Pausado** para cambiar el ritmo. Si eliges una voz española del navegador, esta leerá también los textos fijos. El navegador recuerda la selección y el silencio.
 
 ### Explicaciones con tus propios datos
 
-En **Laboratorio** introduce una lista, por ejemplo `2,5 3,5 4 10`, y pulsa **Analizar datos**. Atlas lee la suma y la media, explica qué datos determinan la mediana, identifica la moda o su ausencia y calcula el rango. **Ver explicación** muestra el paso que está sonando. Si silencias el altavoz puedes pedir la lectura manual con **Escuchar a Atlas**. También puedes abrir el asistente y elegir **Leer resultados**.
+En **Laboratorio** introduce una lista, por ejemplo `2,5 3,5 4 10`, y pulsa **Analizar datos**. Jarvis lee la suma y la media, explica qué datos determinan la mediana, identifica la moda o su ausencia y calcula el rango. **Ver explicación** muestra el paso que está sonando. Si silencias el altavoz puedes pedir la lectura manual con **Escuchar a Jarvis**. También puedes abrir el asistente y elegir **Leer resultados**.
 
 `narracion.js` arma el texto y el audio a partir del mismo cálculo. La pista `atlas-cifras.mp3` contiene 83 fragmentos de frases y números. Se carga al solicitar la primera explicación personalizada y se reutiliza mientras la página siga abierta. Se leen hasta seis decimales y se avisa del redondeo. Las pausas entre números pueden notarse más que en las grabaciones de los tres ejemplos.
 
-La voz de Atlas se combina en el navegador con Web Audio. No se incluyen credenciales ni se envían las cifras a Fish Audio. Cada nueva lectura consume cero créditos. Si la pista falla, se intenta leer el informe con una voz local del navegador o se muestra por escrito. Para usar esta función abre la página publicada o un servidor HTTP local.
+La voz de Jarvis se combina en el navegador con Web Audio. No se incluyen credenciales ni se envían las cifras a Fish Audio. Cada nueva lectura consume cero créditos. Si la pista falla, se intenta leer el informe con una voz local del navegador o se muestra por escrito. Para usar esta función abre la página publicada o un servidor HTTP local.
 
 Para actualizar una grabación, revisa el texto de `frases` y el nombre de archivo de `audios` en `voz-atlas.js`. En los ejemplos, actualiza también `marcas` con el segundo de inicio de cada paso. Si la nueva grabación no tiene marcas, elimina su entrada de `marcas` para usar el resaltado aproximado.
 
-Atlas reconoce consultas breves con un clasificador local de intención. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. Algunas voces en línea envían el texto al proveedor para sintetizarlo. El micrófono es opcional y el reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
+Jarvis reconoce consultas breves con un clasificador local de intención. Prueba “abrir mapas mentales”, “leer resultados” o “qué es la mediana”. Algunas voces en línea envían el texto al proveedor para sintetizarlo. El micrófono es opcional y el reconocimiento puede procesar audio en los servidores del proveedor del navegador. El sitio no guarda grabaciones ni conversaciones.
 
 ## Edición y despliegue
 
 Sitio estático, publicado en GitHub Pages desde la raíz de `main`. Conserva `.nojekyll`. En futuras actualizaciones del diseño conserva el archivo vigente `archivo.json` y la carpeta `pdf/` con los trabajos publicados. Los enlaces de la hoja de vida y el certificado se configuran en `datos.js`.
 
-El editor carga el índice, permite editar los metadatos y prepara el lote en memoria. Al publicar, comprueba la versión actual en GitHub y guarda los PDF y el índice en una sola actualización de la rama, sin forzarla. La [guía de publicación](GUIA-EVIDENCIAS.md) describe los permisos. La web funciona sin servidor propio ni recursos externos de diseño.
+El editor carga el índice, permite editar los metadatos y prepara el lote en memoria. Al publicar, comprueba la versión actual en GitHub y guarda los PDF y el índice en una sola actualización de la rama, sin forzarla. La edición se realiza desde la copia local de Isaac. Solo la versión pública debe subirse a Pages. La web funciona sin servidor propio ni recursos externos de diseño.
 
 ## Pruebas locales
 
-Desde la carpeta del proyecto ejecuta `python -m http.server 8000 --bind 127.0.0.1` y abre http://127.0.0.1:8000/. El índice requiere un servidor HTTP. Para los cálculos ejecuta `npm test`. Para la interfaz instala las dependencias de desarrollo con `npm ci` y ejecuta `npm run test:browser` con Edge instalado. Las pruebas de publicación simulan las respuestas de GitHub y no usan credenciales reales.
+En el proyecto completo abre **Abrir portafolio.py** o ejecuta `python -m http.server 8000 --bind 127.0.0.1` y abre http://127.0.0.1:8000/. El índice requiere un servidor HTTP. Para los cálculos ejecuta `npm test`. Para la interfaz instala las dependencias de desarrollo con `npm ci` y ejecuta `npm run test:browser` con Edge instalado. Las pruebas de publicación simulan las respuestas de GitHub y no usan credenciales reales.
 
 ## Laboratorio
 

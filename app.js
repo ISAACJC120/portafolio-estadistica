@@ -113,6 +113,26 @@
     const sectionIds = new Set(sections.map(s => s.id));
     const evidence = (Array.isArray(datos.evidencias) ? datos.evidencias : []).concat(archivo.evidencias || []).filter(e => e && typeof e === "object").map(e => ({ ...e, seccion: sectionIds.has(e.seccion) ? e.seccion : "otros" }));
     const search = $("evidence-search"), filter = $("section-filter");
+    const units = datos.unidades, course = $("course");
+    const author = ["127.0.0.1","localhost"].includes(location.hostname);
+    document.querySelector(".upload-link").hidden = !author;
+    let unit = "";
+    function setCourse(id="") {
+      unit=id;
+      search.value="";filter.value="";
+      if(author)document.querySelector(".upload-link").href="./editor.html"+(unit?"?unidad="+unit:"");
+      for(const b of course.children)b.setAttribute("aria-pressed",String(b.dataset.unit===unit));
+      render();
+    }
+    for(const u of [{id:"",nombre:"Todo el curso"},...units]){
+      const b=nodo("button",u.id?"unit":"all-periods",u.nombre);
+      b.type="button";b.dataset.unit=u.id;b.onclick=()=>setCourse(u.id);
+      course.append(b);
+    }
+    document.addEventListener("jarvis:curso",({detail})=>{
+      setCourse(units.find(u=>u.id===detail.unit)?.id);
+      course.scrollIntoView({block:"center"});
+    });
     const linked = evidence.filter(validLink).length;
     $("evidence-total").textContent = `${linked} ${linked === 1 ? "evidencia" : "evidencias"}`;
     $("evidence-toolbar").hidden = evidence.length === 0;
@@ -150,52 +170,64 @@
     }
     function render() {
       const query = normalizar(search.value.trim());
-      const filtering = Boolean(query || filter.value);
+      const filtering = Boolean(query || filter.value || unit);
       const fragment = document.createDocumentFragment();
       let matched = 0, visibleSections = 0;
       sections.forEach((section, index) => {
         if (filter.value && filter.value !== section.id) return;
         const sectionMatch = normalizar(section.nombre).includes(query);
         const all = evidence.filter(e => e.seccion === section.id);
-        const matches = all.filter(e => !query || sectionMatch || normalizar(`${e.titulo} ${e.descripcion || ""} ${e.numero || ""}`).includes(query));
+        const matches = all.filter(e => {
+          const u=units.find(u=>u.id===String(e.unidad));
+          if(unit && unit!==u?.id)return false;
+          return !query || sectionMatch || normalizar([e.titulo,e.descripcion,e.numero,u?.nombre].join(" ")).includes(query);
+        });
+        if(unit && !matches.length)return;
         if (query && !sectionMatch && !matches.length) return;
         matched += matches.length; visibleSections++;
         const detail = nodo("details", "collection"); detail.id = `seccion-${section.id}`;
-        if (filtering) detail.open = true;
+        detail.open = matches.length > 0 || Boolean(query || filter.value);
         const summary = nodo("summary", "");
         const top = nodo("div", "collection-top");
         const icon = nodo("span", "collection-icon", section.icono || "↳"); icon.setAttribute("aria-hidden", "true");
         top.append(icon, nodo("span", "collection-number", String(index + 1).padStart(2, "0")));
         const bottom = nodo("div", "collection-bottom");
         const arrow = nodo("span", "collection-arrow", "＋"); arrow.setAttribute("aria-hidden", "true");
-        const count = all.filter(validLink).length;
+        const count = matches.filter(validLink).length;
         bottom.append(nodo("span", "collection-count", count ? `${count} ${count === 1 ? "evidencia" : "evidencias"}` : "Por incorporar"), arrow);
         summary.append(top, nodo("h3", "", section.nombre), bottom);
         const body = nodo("div", "collection-body");
         body.append(nodo("p", "collection-description", section.descripcion));
-        if (matches.length) matches.forEach(e => body.append(item(e)));
+        if (matches.length) {
+          for(const u of [...units,null]){
+            const rows=matches.filter(e=>u?String(e.unidad)===u.id:!units.some(k=>k.id===String(e.unidad)));
+            if(!rows.length)continue;
+            body.append(nodo("h4","unit-divider",u?.nombre||"Sin unidad asignada"));
+            rows.sort((a,b)=>Number(a.numero)-Number(b.numero)).forEach(e=>body.append(item(e)));
+          }
+        }
         else body.append(nodo("p", "", query ? "No hay evidencias que coincidan en este apartado." : "Todavía no hay trabajos publicados en este apartado."));
         body.append(nodo("h4", "", "Reflexión de la sección"), nodo("p", "collection-reflection", archivo.reflexiones?.[section.id] || section.reflexion || "Reflexión pendiente."));
         const permalink = nodo("a", "permalink", "Enlace a este apartado ↗"); permalink.href = `#${detail.id}`; body.append(permalink);
         const add=nodo("a","permalink","＋ Añadir a "+section.nombre);
-        add.href="./editor.html?seccion="+section.id;
-        body.append(add);
+        add.href="./editor.html?seccion="+section.id+(unit?"&unidad="+unit:"");
+        if(author)body.append(add);
         detail.append(summary, body); fragment.append(detail);
       });
       grid.replaceChildren(fragment);
       $("search-status").hidden = !filtering;
-      $("search-status").textContent = visibleSections ? `${matched} ${matched === 1 ? "evidencia encontrada" : "evidencias encontradas"} en ${visibleSections} ${visibleSections === 1 ? "sección" : "secciones"}.` : "No se encontraron coincidencias. Prueba otro término o restablece los filtros.";
+      $("search-status").textContent = unit && !matched && !query && !filter.value ? "Aún no hay trabajos publicados en la unidad "+unit+"." : visibleSections ? `${matched} ${matched === 1 ? "evidencia encontrada" : "evidencias encontradas"} en ${visibleSections} ${visibleSections === 1 ? "sección" : "secciones"}.` : "No se encontraron coincidencias. Prueba otro término o restablece los filtros.";
     }
     function abrirHash() {
       let hash; try { hash = decodeURIComponent(location.hash.slice(1)); } catch { return; }
       if (!hash.startsWith("seccion-")) return;
-      if (!document.getElementById(hash)) { search.value = ""; filter.value = ""; render(); }
+      if (unit || search.value || filter.value) setCourse();
       const detail = document.getElementById(hash);
       if (detail?.classList.contains("collection")) { detail.open = true; requestAnimationFrame(() => detail.scrollIntoView({ block: "start", behavior: "instant" })); }
     }
     search.addEventListener("input", render); filter.addEventListener("change", render);
-    $("reset-filters").addEventListener("click", () => { search.value = ""; filter.value = ""; render(); search.focus(); });
-    window.addEventListener("hashchange", abrirHash); render(); abrirHash();
+    $("reset-filters").addEventListener("click", () => { search.value = ""; filter.value = ""; setCourse(); search.focus(); });
+    window.addEventListener("hashchange", abrirHash); setCourse(); abrirHash();
   }
   function iniciarLaboratorio() {
     const form = $("stats-form"), input = $("data-input"), error = $("data-error");
@@ -261,7 +293,7 @@
   }
   // Cada sección comprueba sus puntos de entrada. El archivo de datos no genera HTML arbitrario.
   iniciarNavegacion(); iniciarCurva(); iniciarLaboratorio();
-  if(location.protocol==="file:") iniciarArchivo({},true);
+  if(location.protocol==="file:") iniciarArchivo({},false);
   else fetch("./archivo.json",{cache:"no-cache"}).then(r=>{
     if(!r.ok) throw Error();
     return r.json();

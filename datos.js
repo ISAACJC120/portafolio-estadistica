@@ -1,5 +1,6 @@
 /* Contenido editable. Las evidencias y reflexiones deben corresponder a trabajos reales. */
 window.PORTAFOLIO = {
+  unidades: ["1","2","3","4"].map(id=>({id,nombre:"Unidad "+id})),
   periodo: "2026–2027",
   hojaDeVidaUrl: "https://drive.google.com/file/d/1NHvATTXsvqHeRpTMMopwavdzNLYsB3RX/view?usp=sharing",
   certificadoUrl: "https://drive.google.com/file/d/1VCEN4g-Rso3xqHl7Y8VoDvK5FZIxfyoo/view?usp=sharing",

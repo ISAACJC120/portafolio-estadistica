@@ -1,4 +1,4 @@
-/* Portafolio académico de Isaac Chávez. Narración sintética de Atlas en español latino
+/* Portafolio académico de Isaac Chávez. Narración sintética de Jarvis en español latino
    generada con Fish Audio. Los visitantes reproducen estos MP3 desde el propio sitio. */
 (function(root){
   const frases = {
@@ -35,7 +35,7 @@
       "El 4 también ocupa la posición central. Aunque coincide con la media y la mediana, solo aparece una vez."
     ],
     "presentacion": [
-      "Soy Atlas. Puedo abrir el portafolio, localizar un trabajo o explicar los cálculos del laboratorio."
+      "Puedo abrir el portafolio, localizar un trabajo o explicar los cálculos del laboratorio."
     ],
     "prueba": [
       "A su disposición. Sistemas en línea. El laboratorio está listo para el análisis."

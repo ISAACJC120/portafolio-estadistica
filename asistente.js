@@ -1,4 +1,4 @@
-/* Atlas clasifica consultas cortas en el dispositivo y consulta el portafolio real. */
+/* Jarvis clasifica consultas cortas en el dispositivo y consulta el portafolio real. */
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
@@ -73,7 +73,7 @@
 
   function updateToggle(){
     toggle.setAttribute('aria-pressed',String(!muted));
-    toggle.title=muted?'Activar narración automática':'Silenciar a Atlas';
+    toggle.title=muted?'Activar narración automática':'Silenciar a Jarvis';
   }
   function highlight(index){
     for(const [i,li] of [...script.children].entries())li.classList.toggle('current-step',i===index);
@@ -81,7 +81,7 @@
   function indicator(){
     const playing=Boolean(active), lab=active?.kind==='lab';
     say.textContent=playing?'Detener':'Escuchar';
-    $('lab-action').textContent=lab?'Detener explicación':'Escuchar a Atlas';
+    $('lab-action').textContent=lab?'Detener explicación':'Escuchar a Jarvis';
     dialog.classList.toggle('speaking',playing);
     open.classList.toggle('speaking',playing);
     labPlay.classList.toggle('speaking',lab);
@@ -154,7 +154,7 @@
   function describe(){
     const voice=selected();
     const automatic=!voices.value && hasClips;
-    voices.options[0].textContent=hasClips?'Atlas · Español latino':'Voz automática';
+    voices.options[0].textContent=hasClips?'Jarvis · Español latino':'Voz automática';
     const device=voice ? `${voice.name} · ${voice.localService?'En este dispositivo':'En línea. El proveedor recibe el texto para leerlo.'}`:'Voz en español del navegador';
     source.textContent=automatic?'Voz de Fish Audio. El laboratorio arma la explicación en tu dispositivo. Para otras consultas se usa '+(canSpeak?device:'la explicación escrita.'):device;
     style.options[0].textContent=automatic?'Original':'Asistente grave';
@@ -252,6 +252,7 @@
   labPlay.onclick=()=>active?.kind==='lab'?stop():speak(analysis,{kind:'lab',manual:true});
   // El encendido y los módulos se anuncian por acción directa del visitante.
   // La carga inicial, el historial, los filtros y las teclas numéricas son silenciosos.
+  document.addEventListener('jarvis:silencio',stop);
   document.addEventListener('atlas:encender',()=>{
     speak(frases.bienvenida,{kind:'intro',destination:'#panel'});
   });
@@ -268,7 +269,26 @@
   window.addEventListener('pagehide',stop);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
   function ask(text){
+    const cmd=norm(text);
+    const unit=cmd.match(/\b(?:unidad|u)\s*(1|2|3|4|uno|una|dos|tres|cuatro)\b/);
+    const all=cmd.includes('todo el curso');
+    const target=/\b(desafio|reto|jugar|histograma)\b/.test(cmd);
+    if(unit||all||target){
+      const route=target?'laboratorio':'evidencias';
+      stop();dialog.close('navigate');
+      const run=()=>{
+        if(target)document.dispatchEvent(new CustomEvent("jarvis:practica",{detail:cmd.includes("histograma")?"histogram":"challenge"}));
+        else {
+          const words={uno:'1',una:'1',dos:'2',tres:'3',cuatro:'4'};
+          document.dispatchEvent(new CustomEvent('jarvis:curso',{detail:{unit:words[unit?.[1]]||unit?.[1]}}));
+        }
+      };
+      if(location.hash==='#'+route)run();
+      else {window.addEventListener('hashchange',run,{once:true});location.hash=route}
+      return;
+    }
     const intent=classify(text);
+    if(intent==='carga'&&!['127.0.0.1','localhost'].includes(location.hostname))return reply('La carga de trabajos se realiza desde el panel local de Isaac.');
     const section=window.PORTAFOLIO.secciones.find(s=>'seccion-'+s.id===intent);
     if(intent==='resultados'){
       if(!analysis.length)return reply('Todavía no hay un cálculo válido. Introduzca datos en el laboratorio y pulse Analizar datos.');
