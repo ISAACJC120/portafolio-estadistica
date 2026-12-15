@@ -47,7 +47,7 @@ Jarvis reconoce consultas breves con un clasificador local de intención. Prueba
 
 Sitio estático, publicado en GitHub Pages desde la raíz de `main`. Conserva `.nojekyll`. En futuras actualizaciones del diseño conserva el archivo vigente `archivo.json` y la carpeta `pdf/` con los trabajos publicados. Los enlaces de la hoja de vida y el certificado se configuran en `datos.js`.
 
-El editor carga el índice, permite editar los metadatos y prepara el lote en memoria. Al publicar, comprueba la versión actual en GitHub y guarda los PDF y el índice en una sola actualización de la rama, sin forzarla. La edición se realiza desde la copia local de Isaac. Solo la versión pública debe subirse a Pages. La web funciona sin servidor propio ni recursos externos de diseño.
+En **Portafolio → Modo admin** el titular puede subir, editar o eliminar evidencias. El editor comprueba el índice y publica los cambios en una sola actualización de la rama. El acceso con contraseña es opcional por navegador personal. Consulta la [guía de administración](GUIA-EVIDENCIAS.md) para la primera activación. GitHub autoriza cada escritura.
 
 ## Pruebas locales
 

@@ -1,5 +1,137 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Portafolio de Isaac</title>
-<meta http-equiv="refresh" content="0;url=./#evidencias"></head>
-<body><a href="./#evidencias">Ver evidencias del portafolio</a></body></html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; frame-src blob:; form-action 'none'; base-uri 'none'">
+  <title>Modo administrador — Isaac Chávez</title>
+  <link rel="icon" href="./favicon.svg">
+  <link rel="stylesheet" href="./styles.css?v=42">
+  <link rel="stylesheet" href="./editor.css?v=54">
+  <script defer src="./datos.js?v=51"></script>
+  <script defer src="./editor.js?v=54"></script>
+</head>
+<body>
+<main>
+  <header><a href="./#evidencias" id="back">← Volver al portafolio</a><button id="exit" hidden type="button">Cerrar sesión</button></header>
+  <div id="gate">
+    <form id="login" autocomplete="off" hidden>
+      <p class="eyebrow">JARVIS &nbsp; / &nbsp; ACCESO PRIVADO</p>
+      <h1>Modo admin</h1>
+      <p id="hint"></p>
+      <fieldset id="credentials">
+        <div id="setup">
+          <label for="access">Token de GitHub de Isaac</label>
+          <input type="password" id="access" autocomplete="off" spellcheck="false" placeholder="github_pat_…" maxlength="300">
+          <details>
+            <summary>¿Qué token necesito?</summary>
+            <p>Usa tu token vigente o <a href="https://github.com/settings/personal-access-tokens/new" rel="noopener noreferrer" target="_blank">crea uno en GitHub ↗</a> para <b>portafolio-estadistica</b> con <b>Contents → Read and write</b> y caducidad breve. El token solo se envía a la API de GitHub.</p>
+          </details>
+          <label class="approve" id="remember-label"><input id="remember" type="checkbox">Activar el acceso con contraseña en este navegador personal</label>
+        </div>
+        <div id="passwords" hidden>
+          <label id="pass-label" for="pass">Contraseña</label>
+          <input type="password" id="pass" autocomplete="off" maxlength="256">
+          <div id="verify-pass">
+            <label for="repeat">Repite la contraseña</label>
+            <input type="password" id="repeat" autocomplete="off" maxlength="256">
+            <p>Usa una clave única de al menos 12 caracteres. El navegador guardará el token cifrado en este dispositivo. La clave se queda en tu equipo.</p>
+          </div>
+        </div>
+        <button type="submit" class="publish" id="enter">Entrar</button>
+        <button type="button" id="switch" hidden>Usar otro token</button>
+      </fieldset>
+    </form>
+    <p id="auth-status" role="status">Preparando el acceso…</p>
+    <noscript>Activa JavaScript para acceder al panel.</noscript>
+  </div>
+  <div id="panel" hidden>
+  <p class="eyebrow">JARVIS &nbsp; / &nbsp; ADMINISTRACIÓN</p>
+  <h1>Mis evidencias</h1>
+  <p>Cada trabajo tiene una sola ficha con título, PDF y enlace de Drive. Si ya tienes el PDF, pega el enlace en esa misma ficha.</p>
+  <button type="button" id="sync">Consultar índice actual de GitHub</button>
+  <p id="source" role="status">Consultando los trabajos publicados…</p>
+  <form id="editor" autocomplete="off">
+    <fieldset id="inputs" disabled>
+      <legend class="sr-only">Preparar los documentos</legend>
+      <label for="group">Apartado</label><select id="group"></select>
+      <label for="batch-unit">Unidad para los próximos archivos</label>
+      <select id="batch-unit"></select>
+      <div class="line"><button type="button" id="add">＋ Nueva evidencia</button><span id="counter" role="status"></span></div>
+      <div id="rows"></div>
+      <label for="reflection">Reflexión del apartado</label>
+      <textarea id="reflection" rows="3" maxlength="2500" placeholder="¿Qué aprendí y cómo puedo aplicarlo?"></textarea>
+      <section>
+        <h2>Revisar y publicar</h2>
+        <p>Los cambios se aplican juntos al portafolio. GitHub conserva las versiones anteriores en el historial.</p>
+        <p id="review"></p>
+        <ul id="removals" aria-live="polite" hidden></ul>
+        <label class="approve"><input type="checkbox" required id="approve"> He revisado los cambios y quiero publicarlos.</label>
+        <button class="publish" type="submit" id="send">Publicar cambios</button>
+      </section>
+    </fieldset>
+    <p role="status" id="state">Cargando el archivo…</p>
+    <a id="result" hidden>Ver actualización en GitHub ↗</a>
+  </form>
+  <button type="button" id="again" hidden>Seguir administrando</button>
+  <button type="button" id="forget" hidden>Olvidar el acceso de este navegador</button>
+  </div>
+</main>
+<dialog aria-label="Vista previa del documento"><button type="button" id="close">Cerrar vista previa ×</button><iframe title="PDF seleccionado"></iframe></dialog>
+<dialog id="remove-dialog" aria-labelledby="remove-title">
+  <h2 id="remove-title">¿Eliminar esta evidencia?</h2>
+  <p id="remove-target"></p>
+  <p>La ficha se quitará al publicar los cambios. Puedes deshacerlo antes de publicar. Tu archivo en Drive seguirá intacto.</p>
+  <label class="approve" id="drop-option"><input type="checkbox" id="drop-pdf"> Quitar también su PDF de la versión actual de GitHub</label>
+  <p id="shared-info" hidden>El PDF se conservará porque lo utiliza otra ficha.</p>
+  <div class="line"><button type="button" id="cancel-remove" autofocus>Cancelar</button><button id="confirm-remove" class="danger" type="button">Marcar para eliminar</button></div>
+</dialog>
+<template id="row">
+  <article>
+    <div class="line">
+      <strong class="record"></strong>
+      <div class="actions">
+        <button type="button" class="edit">Editar</button>
+        <button type="button" class="delete danger">Eliminar</button>
+        <button type="button" class="undo">Deshacer</button>
+        <button type="button" class="remove">Quitar ficha</button>
+      </div>
+    </div>
+    <div class="brief"><h3></h3><p></p></div>
+    <fieldset class="fields"><legend class="sr-only">Datos de la evidencia</legend>
+    <label>Título de la evidencia<input data-field="titulo" required maxlength="160" pattern=".*\S.*" placeholder="Un solo título para el PDF y Drive"></label>
+    <div class="sources">
+      <strong>PDF de la evidencia</strong>
+      <label class="drop">
+        <strong>Seleccionar o arrastrar PDF</strong>
+        <small>Si eliges varios, se creará una ficha por PDF. Máximo 20 MB por archivo y 60 MB por lote.</small>
+        <input type="file" class="pdf-input" accept=".pdf,application/pdf" aria-label="Elegir PDF para esta evidencia">
+      </label>
+      <div class="file-info" hidden>
+        <span class="filename"></span>
+        <button class="preview" type="button">Ver PDF</button>
+        <a class="published" target="_blank" rel="noopener noreferrer" hidden>Ver PDF ↗</a>
+        <button class="replace" type="button" hidden>Reemplazar PDF</button>
+        <button class="detach" type="button">Cambiar PDF</button>
+      </div>
+      <label>Enlace de Drive de esta misma evidencia<input data-field="url" type="url" placeholder="https://drive.google.com/file/d/…/view"></label>
+      <p role="alert" class="duplicate" hidden></p>
+      <small class="pair"></small>
+    </div>
+    <div class="columns">
+      <label>N.º<input data-field="numero" inputmode="numeric" required pattern="[0-9]{1,4}" maxlength="4"></label>
+      <label>Unidad<select data-field="unidad"></select></label>
+      <label>Fecha opcional<input type="date" data-field="fecha"></label>
+    </div>
+    <details>
+      <summary>Descripción y reflexión individual</summary>
+      <label>Descripción<textarea data-field="descripcion" rows="2" maxlength="1000"></textarea></label>
+      <label>Lo que aprendí<textarea data-field="reflexion" rows="2" maxlength="1800"></textarea></label>
+    </details>
+    </fieldset>
+  </article>
+</template>
+</body>
+</html>

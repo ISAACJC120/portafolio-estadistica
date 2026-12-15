@@ -115,12 +115,18 @@
     const search = $("evidence-search"), filter = $("section-filter");
     const units = datos.unidades, course = $("course");
     const author = ["127.0.0.1","localhost"].includes(location.hostname);
-    document.querySelector(".upload-link").hidden = !author;
+    const adminLink = document.querySelector(".upload-link");
+    function adminRoute(){
+      const params = new URLSearchParams();
+      if(filter.value)params.set("seccion",filter.value);
+      if(unit)params.set("unidad",unit);
+      adminLink.href="./editor.html"+(params.size?"?"+params:"");
+    }
     let unit = "";
     function setCourse(id="") {
       unit=id;
       search.value="";filter.value="";
-      if(author)document.querySelector(".upload-link").href="./editor.html"+(unit?"?unidad="+unit:"");
+
       for(const b of course.children)b.setAttribute("aria-pressed",String(b.dataset.unit===unit));
       render();
     }
@@ -169,6 +175,7 @@
       return article;
     }
     function render() {
+      adminRoute();
       const query = normalizar(search.value.trim());
       const filtering = Boolean(query || filter.value || unit);
       const fragment = document.createDocumentFragment();
