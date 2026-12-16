@@ -156,4 +156,71 @@ html[data-motion=on] .bin i{animation-name:grow-column;transform-origin:bottom}
   html[data-motion=on] .profile-view.view-enter .profile-copy{animation:profile-text .55s .1s ease-out backwards}
 }
 
+/* Primera página, generada al publicar. El lector completo se carga al pulsar. */
+.collection-body .evidence-item{min-width:0;scroll-margin-top:100px;overflow-wrap:anywhere}
+.evidence-item:focus{outline:2px solid var(--accent-ink);outline-offset:3px}
+.evidence-copy{min-width:0}
+.evidence-copy h4:first-of-type{font-size:1.08rem;line-height:1.35}
+.evidence-copy .collection-reflection{white-space:pre-line}
+.evidence-copy .text-link{margin:9px 7px 14px 0}
+.cover-open{display:block;align-self:start;width:100%;min-width:0;background:var(--surface);border:1px solid var(--line);overflow:hidden;border-radius:12px;padding:0;color:var(--ink);text-align:left;margin-bottom:17px}
+.cover-open:hover,.cover-open:focus-visible{border-color:var(--tint,var(--accent-ink));box-shadow:0 0 20px #7760ef26}
+.page-image{width:100%;height:clamp(195px,20vw,250px);object-fit:contain;display:block;padding:10px;background:linear-gradient(130deg,#7364d31a,#68ccf010),var(--soft)}
+.page-caption{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:12px 15px;font-weight:650;font-size:1rem;color:var(--accent-ink)}
+.page-caption small{font-weight:500;color:var(--muted);font-size:.9rem}
+.wide-evidence{grid-column:1/-1}
+@media(min-width:840px){
+  .wide-evidence:has(.cover-open){display:grid;grid-template-columns:minmax(260px,41%) 1fr;gap:clamp(18px,2.5vw,34px);align-items:start;padding:24px}
+  .wide-evidence .cover-open{margin:0}
+  .wide-evidence .page-image{height:clamp(248px,24vw,354px)}
+}
+#jarvis-matches{display:grid;gap:8px;margin-top:14px;max-height:34svh;overflow-y:auto;padding:3px}
+#jarvis-matches[hidden]{display:none}
+#jarvis-matches button{display:grid;gap:6px;text-align:left;overflow-wrap:anywhere;line-height:1.35}
+#jarvis-matches small{color:var(--accent-ink);font-size:.9rem}
+#atlas:has(#jarvis-matches:not([hidden])) .orbit-core{display:none}
+#atlas:has(#jarvis-matches:not([hidden])) #atlas-answer{margin-top:18px}
+#atlas .questions button:first-child{color:var(--accent-ink)}
+#atlas #ask{position:sticky;bottom:-24px;background:var(--surface);padding:10px 0;z-index:2}
+
+/* Señal de entrada de cada módulo, sin eventos de puntero ni esperas de navegación. */
+.workspace-screen{position:relative}
+html[data-motion=off] .view-enter{animation:none}
+@media(prefers-reduced-motion:no-preference){
+  html[data-motion=on] .scene-cut{
+    position:absolute;pointer-events:none;z-index:6;inset:0;max-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;
+    color:var(--scene);padding-top:clamp(88px,17svh,184px);
+    background:radial-gradient(ellipse 45% 300px at 50% clamp(135px,25svh,245px),color-mix(in srgb,var(--scene) 15%,transparent),transparent),
+      var(--bg);
+    animation:scene-cut .72s ease-out both
+  }
+  .scene-cut::before,.scene-cut::after{content:"";position:absolute;pointer-events:none}
+  .scene-cut::before{inset:0 0 auto;height:550px;background:linear-gradient(90deg,var(--line) 1px,transparent 1px),linear-gradient(var(--line) 1px,transparent 1px);background-size:36px 36px;opacity:.44;mask-image:radial-gradient(ellipse 50% 60% at center,black,transparent);animation:grid-push .7s ease-out}
+  .scene-cut::after{top:clamp(133px,calc(17svh + 49px),233px);width:min(92%,780px);height:1px;background:linear-gradient(90deg,transparent,currentColor 30%,transparent 38% 62%,currentColor 70%,transparent);animation:light-trace .55s ease-out both}
+  .scene-cut svg{width:230px;flex:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;fill:none;filter:drop-shadow(0 0 10px color-mix(in srgb,currentColor 68%,transparent))}
+  .scene-cut path{stroke-dasharray:1;animation:trace-path .37s ease-in-out backwards;transform-box:fill-box;transform-origin:center}
+  .scene-cut path+path{animation-delay:.07s;stroke:var(--ink);stroke-width:1.7}
+  .scene-cut span{font:600 clamp(.93rem,2vw,1.1rem) var(--type);color:var(--ink);text-transform:uppercase;letter-spacing:.22em;text-indent:.22em;margin-top:10px;animation:signal-title .37s ease-out both}
+  .cut-laboratorio path+path{animation:bar-build .38s .08s ease-out backwards;transform-origin:bottom}
+  .cut-evidencias svg{animation:fan-file .5s ease-out both}
+  .cut-documentos svg{animation:sheet-arrive .5s ease-out both}
+  .cut-perfil path+path{animation:scan-frame .42s ease-out both}
+  .cut-panel svg{animation:grid-push .52s ease-out both}
+  html[data-motion=on] .workspace-screen:has(.scene-cut) .view-enter :is(.document-link,.module-key,.profile-copy,.portrait-frame,.metric,.task,#course button){animation-delay:.45s}
+  html[data-motion=on] .entry-scene.view-enter{animation:entry-reverse .5s ease-out both}
+  html[data-motion=on] .cover-open .page-image{transition:transform .24s ease-out}
+  .cover-open:hover .page-image{transform:scale(1.025)}
+}
+@keyframes scene-cut{0%{opacity:.72}12%,63%{opacity:1}100%{opacity:0}}
+@keyframes trace-path{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes grid-push{from{transform:scale(.76);opacity:0}}
+@keyframes light-trace{from{transform:scaleX(.18);opacity:0}}
+@keyframes signal-title{from{transform:translateY(12px);letter-spacing:.04em;opacity:0}}
+@keyframes bar-build{from{transform:scaleY(.02);opacity:.1}}
+@keyframes fan-file{from{transform:perspective(220px) rotateX(-57deg) translateY(16px)}}
+@keyframes sheet-arrive{from{transform:translate(28px,-30px) rotate(16deg)}}
+@keyframes scan-frame{from{transform:scale(1.7);opacity:0}}
+@keyframes entry-reverse{from{transform:scale(1.06);opacity:.4}}
+@media print{.scene-cut{display:none!important}}
+
 

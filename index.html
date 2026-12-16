@@ -11,15 +11,16 @@
   <link rel="stylesheet" href="./styles.css?v=51">
   <link rel="stylesheet" href="./experience.css?v=51">
   <link rel="stylesheet" href="./orbita.css?v=51">
-  <link rel="stylesheet" href="./jarvis.css?v=51">
+  <link rel="stylesheet" href="./jarvis.css?v=55">
   <script src="./datos.js?v=51" defer></script>
   <script src="./estadistica.js?v=51" defer></script>
   <script src="./voz-atlas.js?v=51" defer></script>
   <script src="./narracion.js?v=51" defer></script>
-  <script src="./asistente.js?v=51" defer></script>
+  <script src="./buscador.js?v=55" defer></script>
+  <script src="./asistente.js?v=55" defer></script>
   <script src="./practica.js?v=51" defer></script>
-  <script src="./app.js?v=54" defer></script>
-  <script src="./experience.js?v=51" defer></script>
+  <script src="./app.js?v=55" defer></script>
+  <script src="./experience.js?v=55" defer></script>
   <script defer src="./orbita.js?v=51"></script>
 </head>
 <body>
@@ -171,7 +172,8 @@
   <dialog id="atlas" aria-labelledby="atlas-name">
     <div class="dialog-bar"><h2 id="atlas-name">Jarvis</h2><button type="button" class="close-dialog" aria-label="Cerrar asistente">×</button></div>
     <div class="orbit-core" aria-hidden="true"><canvas width="336" height="220"></canvas><i></i><i></i><i></i></div>
-    <p id="atlas-answer" role="status">Puedo abrir el portafolio, localizar un trabajo o explicar los cálculos del laboratorio.</p>
+    <p id="atlas-answer" role="status">Puedo buscar tus trabajos o explicar un cálculo. Prueba «Busca dispersión en la unidad 1».</p>
+    <div id="jarvis-matches" role="group" aria-label="Evidencias encontradas" hidden></div>
     <div class="voice-actions"><button id="say">Escuchar</button><select id="speaker" aria-label="Voz de Jarvis"><option value="">Voz automática</option></select></div>
     <div id="voice-options" hidden>
       <label for="voice-style">Estilo de voz</label>
@@ -179,8 +181,8 @@
       <p id="voice-source"></p>
       <p>Usa el altavoz para silenciar o activar la narración automática. Los cálculos se explican en tu dispositivo.</p>
     </div>
-    <div class="questions"><button>Ver mapas mentales</button><button>¿Qué es la mediana?</button><button>Leer resultados</button><button>Modo desafío</button><button>Histograma</button></div>
-    <form id="ask"><label class="sr-only" for="question">Pregunta a Jarvis</label><input id="question" maxlength="160" placeholder="Pregunta o escribe un comando" required autocomplete="off"><button type="submit" aria-label="Enviar pregunta">↑</button></form>
+    <div class="questions"><button>Buscar mis trabajos</button><button>Ver mapas mentales</button><button>¿Qué es la mediana?</button><button>Leer resultados</button><button>Modo desafío</button><button>Histograma</button></div>
+    <form id="ask"><label class="sr-only" for="question">Pregunta a Jarvis</label><input id="question" maxlength="160" placeholder="Busca un tema o pregunta…" required autocomplete="off"><button type="submit" aria-label="Enviar pregunta">↑</button></form>
     <button type="button" class="listen" id="listen" hidden>Usar micrófono</button>
     <small id="voice-info"></small>
   </dialog>

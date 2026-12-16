@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; frame-src blob:; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; frame-src blob:; form-action 'none'; base-uri 'none'">
   <title>Modo administrador — Isaac Chávez</title>
   <link rel="icon" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=42">
   <link rel="stylesheet" href="./editor.css?v=54">
   <script defer src="./datos.js?v=51"></script>
-  <script defer src="./editor.js?v=54"></script>
+  <script defer src="./editor.js?v=55"></script>
 </head>
 <body>
 <main>
@@ -50,7 +50,7 @@
   <div id="panel" hidden>
   <p class="eyebrow">JARVIS &nbsp; / &nbsp; ADMINISTRACIÓN</p>
   <h1>Mis evidencias</h1>
-  <p>Cada trabajo tiene una sola ficha con título, PDF y enlace de Drive. Si ya tienes el PDF, pega el enlace en esa misma ficha.</p>
+  <p>Cada trabajo tiene una sola ficha para el título, el PDF y Drive. Al publicar un PDF, su primera página se mostrará como miniatura pública.</p>
   <button type="button" id="sync">Consultar índice actual de GitHub</button>
   <p id="source" role="status">Consultando los trabajos publicados…</p>
   <form id="editor" autocomplete="off">

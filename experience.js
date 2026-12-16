@@ -28,9 +28,42 @@
     power.removeAttribute("aria-busy");
     document.getElementById("lcd-message").textContent = "PULSA ON PARA ENTRAR";
   }
+  // Las transiciones son decorativas. La navegación responde desde el primer fotograma.
+  const scenes={
+    panel:['accent-ink','M82 44V20H106V44Z M114 20H138V44H114Z M82 52H106V76H82Z M114 52H138V76H114Z','M60 48H76M144 48H160M110 10V16M110 80V86'],
+    evidencias:['violet','M71 71V25Q71 21 76 21H98L107 30H143V41 M71 71H140L153 40H84L71 71Z','M84 33L80 17L118 8L123 23 M101 53H132M97 60H120'],
+    laboratorio:['accent-ink','M27 72C85 72 81 15 110 15S135 72 193 72','M51 73V65M66 73V60M81 73V47M96 73V31M110 73V21M124 73V31M139 73V47M154 73V60M169 73V65'],
+    documentos:['pink','M90 75V12H123L139 28V75Z M123 12V28H139M100 40H128M100 49H128M100 58H118','M83 24H79V84H128V81M150 34V65'],
+    perfil:['gold','M80 72C80 45 140 45 140 72 M126 32A16 16 0 1 1 94 32A16 16 0 1 1 126 32','M70 32V13H89 M131 13H150V32 M150 60V79H131 M89 79H70V60']
+  };
+  let scene;
+  function transition(route){
+    scene?.remove();
+    if(!scenes[route]||reduced.matches||root.dataset.motion!=='on'||location.hash.startsWith('#seccion-'))return;
+    const [color,outline,detail]=scenes[route];
+    const layer=document.createElement('div');
+    layer.className='scene-cut cut-'+route;
+    layer.setAttribute('aria-hidden','true');
+    layer.style.setProperty('--scene','var(--'+color+')');
+    const ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 220 94');
+    for(const d of [outline,detail]){
+      const line=document.createElementNS(ns,'path');
+      line.setAttribute('d',d);line.setAttribute('pathLength','1');
+      svg.append(line);
+    }
+    const label=document.createElement('span');
+    label.textContent=titles[route];
+    layer.append(svg,label);
+    layer.onanimationend=event=>{if(event.target===layer)layer.remove()};
+    document.querySelector('.workspace-screen').append(layer);
+    scene=layer;
+  }
   function showRoute(initial = false) {
     cancelBoot();
     const current = routeFromHash();
+    const previous=root.dataset.view;
     root.dataset.view = current;
     root.dataset.router = "ready";
     views.forEach(view => { view.hidden = view.dataset.view !== current; });
@@ -46,6 +79,7 @@
     document.getElementById("nav").classList.remove("is-open");
     // Cambiar de pantalla conserva los formularios, filtros y resultados existentes.
     if (!location.hash.startsWith("#seccion-")) window.scrollTo({ top: 0, behavior: "instant" });
+    if(!initial&&current!==previous)transition(current);
     if (!initial) {
       const view = views.find(el => el.dataset.view === current);
       const heading = view?.querySelector("h1, h2");
@@ -138,6 +172,7 @@
     if (event.key === "Escape" && boot) { cancelBoot(); power.focus(); }
   });
   const motionObserver = new MutationObserver(() => {
+    if(root.dataset.motion==='off')scene?.remove();
     if (boot && (root.dataset.motion === "off" || reduced.matches)) { cancelBoot(); location.hash = "panel"; }
   });
   motionObserver.observe(root, { attributes: true, attributeFilter: ["data-motion"] });

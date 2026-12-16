@@ -17,6 +17,14 @@ En **Laboratorio** puedes alternar entre **Por valor** e **Histograma**. Toca un
 
 En **Jarvis** puedes escribir «unidad dos», «todo el curso», «histograma» o «modo desafío». Los nombres internos de archivos y preferencias de voz se conservan por compatibilidad.
 
+## Buscar y consultar trabajos
+
+Jarvis busca en el índice publicado, incluso cuando se ha filtrado otra unidad. Prueba «Busca dispersión en la unidad 1», «Abre el PDF del mapa 1» o «¿Qué aprendí sobre tendencia central?». Las coincidencias se calculan en el dispositivo usando el título, la sección, el número, la unidad, la descripción y la reflexión. No hay OCR ni búsquedas en el interior de los PDF.
+
+Al publicar o reemplazar un PDF, el administrador genera una miniatura WebP de la primera página con [PDF.js de Mozilla](https://github.com/mozilla/pdf.js) 6.5.438 (archivos de distribución pdf.min.mjs y pdf.worker.min.mjs servidos como .js, [licencia Apache 2.0](LICENSE-pdfjs.txt)). El lector público solo descarga la miniatura hasta que se abre el PDF. El editor permite publicar sin miniatura si la primera página no es legible.
+
+Cada destino tiene una animación de entrada. La pausa de la cabecera y la preferencia de movimiento reducido del dispositivo la desactivan.
+
 ## Lectura y navegación
 
 En el panel y en cada sección, **A+** amplía los textos un 15 %. Pulsa **A−** para volver al tamaño habitual. El navegador recuerda la elección. Para regresar al inicio usa **Volver a la calculadora**. Puedes omitir el encendido con **Ir al menú** o desactivar las animaciones con la pausa de la barra superior.

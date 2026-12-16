@@ -283,7 +283,7 @@
           const base='pdf/'+seccion+'/'+[slug(folder),data.numero,slug(data.titulo)||'Trabajo',data.fecha||'SinFecha','Chavez'].join('_');
           data.pdf=base+'_'+crypto.randomUUID().slice(0,8)+'.pdf';
         }
-        uploads.push({path:data.pdf,file});
+        uploads.push({path:data.pdf,file,data});
       }
       updated.evidencias.push(data);
     }
@@ -327,18 +327,39 @@
     if(manifest.encoding!=='base64')throw Error('No se pudo leer el índice de evidencias.');
     const raw=new TextDecoder().decode(Uint8Array.from(atob(manifest.content),c=>c.charCodeAt(0)));
     if(JSON.stringify(JSON.parse(raw))!==JSON.stringify(original))throw Error('El archivo cambió desde que abriste el editor. Se ha detenido la subida para conservar los cambios. Espera a que Pages se actualice y vuelve a abrir el editor.');
-    const tree=[...deletions].map(path=>({path,mode:'100644',type:'blob',sha:null}));
-    for(const [index,{file,path}] of uploads.entries()){
+    const coverPath=pdf=>pdf.replace(/\.pdf$/,'.webp');
+    const removeCover=pdf=>{
+      if(original.evidencias.some(e=>e.pdf===pdf&&e.portada)&&!shared(pdf))deletions.add(coverPath(pdf));
+    };
+    for(const pdf of [...deletions])removeCover(pdf);
+    const tree=[];
+    let skipped=0;
+    for(const [index,{file,path,data}] of uploads.entries()){
       status('Subiendo PDF '+(index+1)+' de '+uploads.length+'…');
       const blob=await request('/git/blobs','POST',{content:await base64(file),encoding:'base64'});
       tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+      status('Preparando miniatura '+(index+1)+' de '+uploads.length+'…');
+      delete data.portada;delete data.paginas;
+      let cover;
+      try{
+        const {crearPortada}=await import('./portada.js?v=55');
+        cover=await crearPortada(file);
+      }catch{
+        // Si el PDF está protegido o no se puede leer, se conserva el enlace al original.
+        skipped++;removeCover(path);continue;
+      }
+      const thumb=await request('/git/blobs','POST',{content:await base64(cover.image),encoding:'base64'});
+      tree.push({path:coverPath(path),mode:'100644',type:'blob',sha:thumb.sha});
+      data.portada=thumb.sha.slice(0,12);
+      data.paginas=cover.pages;
     }
+    for(const path of deletions)tree.push({path,mode:'100644',type:'blob',sha:null});
     status('Guardando el lote en una única actualización…');
     tree.push({path:'archivo.json',mode:'100644',type:'blob',content:JSON.stringify(updated,null,2)+'\n'});
     const next=await request('/git/trees','POST',{base_tree:parent.tree.sha,tree});
     const commit=await request('/git/commits','POST',{message:'Actualizar evidencias y reflexiones de Estadística',tree:next.sha,parents:[head]});
     await request('/git/refs/heads/main','PATCH',{sha:commit.sha,force:false});
-    return commit.sha;
+    return {sha:commit.sha,skipped};
   }
   // Permite detectar errores de otra sección sin dejar un campo oculto sin foco.
   form.addEventListener('invalid',e=>{
@@ -354,9 +375,9 @@
       if(!allowed()||!session)throw Error('Vuelve a entrar en modo admin.');
       const packet=prepare(),token=session;
       busy=true;$('inputs').disabled=true;$('state').scrollIntoView({block:'center'});
-      const sha=await publish(token,packet);
+      const {sha,skipped}=await publish(token,packet);
       busy=false;dirty=false;$('sync').disabled=true;$('again').hidden=false;
-      status('Guardado en GitHub. Cuando termine la publicación de Pages, vuelve al portafolio para ver los cambios.');
+      status('Guardado en GitHub. Cuando termine la publicación de Pages, vuelve al portafolio para ver los cambios.'+(skipped?' PDF publicados sin miniatura porque no se pudo leer la primera página: '+skipped+'.':''));
       $('result').href='https://github.com/'+repo+'/commit/'+sha;
       $('result').hidden=false;
     }catch(error){

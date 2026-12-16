@@ -268,11 +268,69 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
   window.addEventListener('pagehide',stop);
   document.addEventListener('keydown',e=>{if(e.key==='Escape')stop()});
+  const matches=$('jarvis-matches');
+  function findWork(cmd,required){
+    const archive=window.archivoJarvis;
+    if(!archive||archive.failure){
+      if(required)reply(archive?'No se pudo cargar el archivo de trabajos. Actualiza la página e inténtalo otra vez.':'Estoy cargando las evidencias. Repite la búsqueda en un momento.');
+      return required;
+    }
+    const results=archive.buscar(cmd);
+    if(!results.length){
+      if(required)reply('No encontré trabajos con esos datos. Prueba con menos palabras o cambia de unidad.');
+      return required;
+    }
+    const openPDF=/\b(?:abrir|abre|abreme|ver|muestra|muestrame)\b/.test(cmd)&&/\bpdf\b/.test(cmd);
+    function choose({e}){
+      stop();dialog.close('navigate');
+      archive.mostrar(e,openPDF);
+    }
+    if(results.length===1&&(/\b(?:abre|abrir|abreme|llevame)\b/.test(cmd)||openPDF)){
+      choose(results[0]);return true;
+    }
+    const first=results[0].e;
+    const summary=results.length===1?'Encontré un trabajo en '+results[0].section+'.':'Encontré '+results.length+' trabajos. Elige uno para verlo.';
+    const reflection=results.length===1&&/\b(aprendi|aprendiste|reflexion)\b/.test(cmd)?(first.reflexion||'Esta evidencia aún no tiene reflexión individual.'):'';
+    readingResults=false;
+    answer.textContent=[summary,reflection].filter(Boolean).join(' ');
+    speak(results.length===1?[summary,first.titulo,reflection].filter(Boolean):summary);
+    let offset=0;
+    function more(){
+      for(const result of results.slice(offset,offset+5)){
+        const {e,section}=result;
+        const button=document.createElement('button'),tag=document.createElement('small'),title=document.createElement('strong');
+        button.type='button';
+        tag.textContent=[section,e.unidad?'Unidad '+e.unidad:'',e.numero?'N.º '+e.numero:''].filter(Boolean).join(' · ');
+        title.textContent=(e.titulo||'Ver ficha')+' ↗';
+        button.append(tag,title);button.onclick=()=>choose(result);
+        matches.append(button);
+      }
+      offset+=5;
+      if(offset<results.length){
+        const next=document.createElement('button');
+        next.textContent='Ver más resultados';next.type='button';
+        next.onclick=()=>{next.remove();more();matches.children[offset-5]?.focus()};
+        matches.append(next);
+      }
+    }
+    more();matches.hidden=false;matches.scrollTop=0;
+    answer.scrollIntoView({block:'nearest'});
+    return true;
+  }
   function ask(text){
+    matches.hidden=true;matches.replaceChildren();
     const cmd=norm(text);
     const unit=cmd.match(/\b(?:unidad|u)\s*(1|2|3|4|uno|una|dos|tres|cuatro)\b/);
     const all=cmd.includes('todo el curso');
     const target=/\b(desafio|reto|jugar|histograma)\b/.test(cmd);
+    const explicit=/\b(busca|buscar|buscame|encuentra|encuentrame|localiza|localizar|aprendi|aprendiste|reflexion)\b/.test(cmd);
+    const subject=/\b(mapa|mapas|deber|deberes|ensayos?|leccion|lecciones|examen|examenes|trabajos?|tareas?|evidencias?|pdf|informes?)\b/.test(cmd);
+    const sectionOnly=/^(?:(?:ver|abrir|abre|ir a|muestrame) )?(?:mis |los |las )?(?:mapas?(?: mentales?)?|mapa mental|deberes|ensayos|examenes(?: escritos)?|lecciones(?: grupales)?|trabajos|evidencias|informes laboratorio|pdf laboratorio)$/.test(cmd);
+    const action=/\b(subir|publicar|cargar|agregar)\b/.test(cmd);
+    const unitTopic=unit&&window.BuscarEvidencias.terms(cmd.replace(unit[0],'')).length>0;
+    if(!action&&(explicit||unitTopic||(subject&&!sectionOnly&&!all)||/\b(?:primera|segunda|tercera|cuarta) unidad\b/.test(cmd))){
+      findWork(cmd,true);return;
+    }
     if(unit||all||target){
       const route=target?'laboratorio':'evidencias';
       stop();dialog.close('navigate');
@@ -288,12 +346,15 @@
       return;
     }
     const intent=classify(text);
-    if(intent==='carga'&&!['127.0.0.1','localhost'].includes(location.hostname))return reply('La carga de trabajos se realiza desde el panel local de Isaac.');
+    if(intent==='carga'&&!['127.0.0.1','localhost'].includes(location.hostname))return reply('Entra en Portafolio y pulsa Modo admin. Solo el titular puede publicar trabajos.');
     const section=window.PORTAFOLIO.secciones.find(s=>'seccion-'+s.id===intent);
     if(intent==='resultados'){
       if(!analysis.length)return reply('Todavía no hay un cálculo válido. Introduzca datos en el laboratorio y pulse Analizar datos.');
       return reply(analysis,{kind:'results'});
     }
+    if(!sectionOnly&&!action&&!/^(?:que es|como se|explica|explicame|define|calcula|leer|ir al|abre el laboratorio)/.test(cmd)
+      &&window.BuscarEvidencias.terms(cmd).length&&(!intent||(!routes[intent]&&!section&&!help[intent])||cmd.split(' ').length>2)
+      &&findWork(cmd,false))return;
     if(help[intent])return reply(help[intent]);
     const title=section?.nombre||routes[intent];
     if(title){
@@ -303,12 +364,7 @@
       else location.hash=intent;
       return reply(intro[intent]||'Abriendo '+title+'.',{destination:'#'+intent});
     }
-    const match=[...document.querySelectorAll('.evidence-item h4:first-of-type')].find(h=>[...tokens(h.textContent)].some(t=>tokens(text).has(t)));
-    if(match){
-      const target=match.closest('details');dialog.close('navigate');target.open=true;location.hash=target.id;
-      return reply('Encontré un trabajo en '+target.querySelector('h3').textContent+'.',{destination:'#'+target.id});
-    }
-    reply('Puedo abrir tus secciones y explicar la media, mediana, moda y rango. Prueba con «abre el laboratorio» o «ver mapas mentales».');
+    reply('Puedo buscar por tema, título, número o unidad. Prueba «Busca dispersión» o «Abre el mapa 1 de la unidad 1».');
   }
   if(canSpeak||hasClips){
     if(canSpeak)synth.addEventListener('voiceschanged',load);

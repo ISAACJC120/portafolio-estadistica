@@ -139,6 +139,7 @@
       setCourse(units.find(u=>u.id===detail.unit)?.id);
       course.scrollIntoView({block:"center"});
     });
+    const rendered=new Map();
     const linked = evidence.filter(validLink).length;
     $("evidence-total").textContent = `${linked} ${linked === 1 ? "evidencia" : "evidencias"}`;
     $("evidence-toolbar").hidden = evidence.length === 0;
@@ -150,13 +151,17 @@
     sections.forEach(s => { const option = nodo("option", "", s.nombre); option.value = s.id; filter.append(option); });
     function item(e) {
       const article = nodo("article", "evidence-item");
-      if (e.numero) article.append(nodo("span", "evidence-number", `EVIDENCIA ${e.numero}`));
-      article.append(nodo("h4", "", e.titulo || "Título pendiente"));
+      rendered.set(e,article);
+      article.tabIndex=-1;
+      const copy=nodo("div","evidence-copy");
+      article.append(copy);
+      if (e.numero) copy.append(nodo("span", "evidence-number", `EVIDENCIA ${e.numero}`));
+      copy.append(nodo("h4", "", e.titulo || "Título pendiente"));
       if (e.fecha && /^\d{4}-\d{2}-\d{2}$/.test(e.fecha)) {
         const date = new Date(`${e.fecha}T12:00:00`);
-        if (!Number.isNaN(date.valueOf())) { const time = nodo("time", "", new Intl.DateTimeFormat("es-EC", { dateStyle: "long" }).format(date)); time.dateTime = e.fecha; article.append(time); }
+        if (!Number.isNaN(date.valueOf())) { const time = nodo("time", "", new Intl.DateTimeFormat("es-EC", { dateStyle: "long" }).format(date)); time.dateTime = e.fecha; copy.append(time); }
       }
-      if (e.descripcion) article.append(nodo("p", "", e.descripcion));
+      if (e.descripcion) copy.append(nodo("p", "", e.descripcion));
       const pdf=localPdf(e);
       if (pdf) {
         const preview=nodo("button","text-link","Ver PDF");
@@ -166,16 +171,32 @@
           frame.src=reader.querySelector("a").href=pdf;
           reader.showModal();
         };
-        article.append(preview);
+        if(/^[0-9a-f]{12}$/.test(e.portada)){
+          const image=nodo('img','page-image');
+          image.loading='lazy';image.decoding='async';image.alt='';
+          image.onerror=()=>{
+            preview.className='text-link';preview.textContent='Ver PDF';
+            copy.append(preview);
+          };
+          image.src=pdf.replace(/\.pdf$/,'.webp')+'?v='+e.portada;
+          const caption=nodo('span','page-caption');
+          caption.append(nodo('span','','Ver PDF ↗'));
+          if(Number.isInteger(e.paginas)&&e.paginas>0)caption.append(nodo('small','',e.paginas+(e.paginas===1?' página':' páginas')));
+          preview.className='cover-open';
+          preview.setAttribute('aria-label','Ver PDF de '+e.titulo);
+          preview.replaceChildren(image,caption);
+          article.prepend(preview);
+        }else copy.append(preview);
       }
       const href = urlSegura(e.url);
-      if (href) { const a = nodo("a", "text-link", "Abrir en Drive ↗"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", `Abrir evidencia: ${e.titulo || "documento"} (pestaña nueva)`); article.append(a); }
-      else if (!pdf) article.append(nodo("span", "pending-label", "Enlace pendiente"));
-      article.append(nodo("h4", "", "Lo que aprendí"), nodo("p", "collection-reflection", e.reflexion || "Reflexión pendiente de incorporar."));
+      if (href) { const a = nodo("a", "text-link", "Abrir en Drive ↗"); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; a.setAttribute("aria-label", `Abrir evidencia: ${e.titulo || "documento"} (pestaña nueva)`); copy.append(a); }
+      else if (!pdf) copy.append(nodo("span", "pending-label", "Enlace pendiente"));
+      const reflection=(e.reflexion||'').replace(/^\s*(?:lo )?qu[eé] aprend[ií]\s*:\s*/i,'');
+      copy.append(nodo("h4", "", "Lo que aprendí"), nodo("p", "collection-reflection", reflection || "Reflexión pendiente de incorporar."));
       return article;
     }
     function render() {
-      adminRoute();
+      adminRoute();rendered.clear();
       const query = normalizar(search.value.trim());
       const filtering = Boolean(query || filter.value || unit);
       const fragment = document.createDocumentFragment();
@@ -210,7 +231,11 @@
             const rows=matches.filter(e=>u?String(e.unidad)===u.id:!units.some(k=>k.id===String(e.unidad)));
             if(!rows.length)continue;
             body.append(nodo("h4","unit-divider",u?.nombre||"Sin unidad asignada"));
-            rows.sort((a,b)=>Number(a.numero)-Number(b.numero)).forEach(e=>body.append(item(e)));
+            rows.sort((a,b)=>Number(a.numero)-Number(b.numero)).forEach(e=>{
+              const card=item(e);
+              if(rows.length===1)card.classList.add('wide-evidence');
+              body.append(card);
+            });
           }
         }
         else body.append(nodo("p", "", query ? "No hay evidencias que coincidan en este apartado." : "Todavía no hay trabajos publicados en este apartado."));
@@ -235,6 +260,27 @@
     search.addEventListener("input", render); filter.addEventListener("change", render);
     $("reset-filters").addEventListener("click", () => { search.value = ""; filter.value = ""; setCourse(); search.focus(); });
     window.addEventListener("hashchange", abrirHash); setCourse(); abrirHash();
+    window.archivoJarvis={
+      buscar:window.BuscarEvidencias.create(evidence,sections),failure,
+      mostrar(e,pdf=false){
+        const route='#seccion-'+e.seccion;
+        const reveal=()=>{
+          if(location.hash!==route)return;
+          if(unit||filter.value||search.value)setCourse();
+          const row=rendered.get(e);
+          if(!row)return;
+          row.closest('details').open=true;
+          requestAnimationFrame(()=>{
+            if(!row.isConnected||location.hash!==route)return;
+            row.focus({preventScroll:true});
+            row.scrollIntoView({block:'center',behavior:'instant'});
+            if(pdf&&localPdf(e)&&!reader.open)row.querySelector('button')?.click();
+          });
+        };
+        if(location.hash===route)reveal();
+        else {window.addEventListener('hashchange',reveal,{once:true});location.hash=route}
+      }
+    };
   }
   function iniciarLaboratorio() {
     const form = $("stats-form"), input = $("data-input"), error = $("data-error");
