@@ -622,6 +622,7 @@ const server = http.createServer((req, res) => {
     await animated.locator('html[data-view="panel"]').waitFor();
     await animated.locator('.zoom-portal').waitFor({ state: 'detached' });
     assert.equal(await animated.locator('#panel').isVisible(), true);
+    assert.equal(await animated.locator('.cut-panel').count(),0,'No repetir la transición tras ON');
     for(const route of ['evidencias','laboratorio','documentos','perfil','panel']){
       await animated.click('#nav a[href="#'+route+'"]');
       await animated.waitForSelector('html[data-view="'+route+'"]');

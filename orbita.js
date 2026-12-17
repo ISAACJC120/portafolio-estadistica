@@ -152,7 +152,7 @@
   }
   function layout(){
     cancelAnimationFrame(frame);
-    if(root.dataset.view!=='inicio'||document.hidden)return;
+    if(root.dataset.view!=='inicio'||document.hidden||root.classList.contains('is-booting'))return;
     const bounds=canvas.getBoundingClientRect(), box=stack.getBoundingClientRect(),ratio=Math.min(devicePixelRatio,1.7);
     w=bounds.width;h=bounds.height;size=stack.offsetWidth;
     if(!size)return;
@@ -162,7 +162,7 @@
     if(root.dataset.motion!=='off')frame=requestAnimationFrame(animate);
   }
   new ResizeObserver(layout).observe(canvas);
-  new MutationObserver(layout).observe(root,{attributes:true,attributeFilter:['data-theme','data-view','data-motion']});
+  new MutationObserver(layout).observe(root,{attributes:true,attributeFilter:['data-theme','data-view','data-motion','class']});
   document.addEventListener('visibilitychange',layout);
   layout();
 })();
@@ -177,7 +177,7 @@
   const pi=Math.PI;
   function paint(time){
     request=0;
-    if(document.hidden||root.dataset.view!=='inicio')return;
+    if(document.hidden||root.dataset.view!=='inicio'||root.classList.contains('is-booting'))return;
     const w=face.offsetWidth,h=face.offsetHeight,d=w/20;
     if(!w||!h)return;
     const scale=Math.min(devicePixelRatio||1,2);

@@ -10,11 +10,14 @@
 .calculator-lcd{position:relative;overflow:hidden}
 .is-booting .calculator-lcd:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent,#4af4fe42 90%,#aaffff);animation:scan .32s ease-in both}
 @keyframes scan{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
-.warp-field{position:absolute;width:155vmax;height:155vmax;
-  background:repeating-conic-gradient(from 4deg,#b7eeff77 0 .055deg,transparent .12deg 4.1deg);
-  mask-image:radial-gradient(closest-side,transparent 12%,#000 35%,transparent 78%);
-  animation:warp .85s cubic-bezier(.7,0,.45,1) both}
-@keyframes warp{0%,25%{opacity:0;transform:scale(.1)}70%{opacity:.85}100%{transform:scale(1.55);opacity:0}}
+.is-booting .device-stack,.zoom-portal{will-change:transform,opacity}
+.zoom-portal .signal-chart{filter:none}
+.zoom-portal .signal-chart path{stroke-dasharray:none;stroke-dashoffset:0}
+.zoom-portal::before{mask-image:none;opacity:.5}
+.warp-field{position:absolute;width:min(76vmin,540px);aspect-ratio:1;border-radius:50%;
+  border:1px solid #8aeaff88;box-shadow:0 0 0 9px #8aeaff12,0 0 0 27px #9785ff17;
+  animation:warp .71s cubic-bezier(.45,.15,.35,1) both}
+@keyframes warp{0%,25%{opacity:0;transform:scale(.35)}63%{opacity:.8}100%{transform:scale(1.25);opacity:0}}
 .orbit-core{background:radial-gradient(circle,#a1faff 2%,#329aff80 12%,#603fea5e 33%,#23154f 72%);box-shadow:0 0 36px #906aff66,inset 0 0 10px #97edff70}
 .orbit-core canvas{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:168px;height:110px;max-width:none}
 #atlas .questions button{border:1px solid var(--line);padding:6px 10px;border-radius:10px}

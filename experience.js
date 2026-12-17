@@ -79,7 +79,8 @@
     document.getElementById("nav").classList.remove("is-open");
     // Cambiar de pantalla conserva los formularios, filtros y resultados existentes.
     if (!location.hash.startsWith("#seccion-")) window.scrollTo({ top: 0, behavior: "instant" });
-    if(!initial&&current!==previous)transition(current);
+    // Al encender, el zoom del LCD ya hace de transición al menú.
+    if(!initial&&current!==previous&&!(previous==="inicio"&&current==="panel"))transition(current);
     if (!initial) {
       const view = views.find(el => el.dataset.view === current);
       const heading = view?.querySelector("h1, h2");
@@ -110,53 +111,50 @@
       return animation;
     };
     const smooth = "cubic-bezier(.24,.8,.22,1)";
-    const push = "cubic-bezier(.55,.03,.24,.99)";
+    const push = "cubic-bezier(.32,.02,.17,1)";
     try {
       power.setAttribute("aria-busy","true");
       root.classList.add("is-booting");
       document.getElementById("lcd-message").textContent = "INICIANDO…";
       document.body.append(portal);
+      // Preparar el gráfico mientras la calculadora gira, antes de iniciar el zoom.
+      portal.style.opacity="0.001";
       const origin = getComputedStyle(stack).transform;
-      await animate(stack, [{transform:origin},{transform:"translateY(-4px) scale(1.04)"}], 235, smooth).finished;
+      await animate(stack, [{transform:origin},{transform:"translateY(-4px) scale(1.04)"}], 185, smooth).finished;
       if (boot !== active) return;
       const screen = lcd.getBoundingClientRect();
-      const device = stack.getBoundingClientRect();
-      const w = window.innerWidth, h = window.innerHeight;
-      const dx = w/2 - (screen.left + screen.width/2);
-      const dy = h/2 - (screen.top + screen.height/2);
-      const scale = Math.max(w/screen.width,h/screen.height)*1.05;
-      // El punto de fuga es el centro de la pantalla, también si hay desplazamiento vertical.
-      const x = device.left + device.width/2 - screen.left - screen.width/2;
-      const y = device.top + device.height/2 - screen.top - screen.height/2;
-      const end = `translate(${dx+x*(scale-1)}px,${dy+y*(scale-1)-4}px) scale(${scale*1.04})`;
-      animate(stack,[{transform:"translateY(-4px) scale(1.04)"},{transform:end}],555,push);
-      const crop = `inset(${screen.top}px ${w-screen.right}px ${h-screen.bottom}px ${screen.left}px round 12px)`;
+      // El LCD es la única superficie que se expande a pantalla completa.
+      // La carcasa queda a escala moderada para evitar rasterizar las teclas a gran tamaño.
+      const w=innerWidth,h=innerHeight;
+      const dx=screen.left+screen.width/2-w/2,dy=screen.top+screen.height/2-h/2;
+      const from=`translate(${dx}px,${dy}px) scale(${screen.width/w},${screen.height/h})`;
+      animate(stack,[
+        {transform:"translateY(-4px) scale(1.04)",opacity:1},
+        {transform:"translateY(3%) scale(1.25)",opacity:0}
+      ],370,"ease-in-out");
       animate(portal.querySelector(".signal-orbit"),[
-        {transform:"rotate(-68deg) scale(.15,.1)",opacity:0},
+        {transform:"rotate(-65deg) scale(.4,.22)",opacity:0},
         {transform:"rotate(-20deg) scale(1.25,.62)",opacity:1}
-      ],590,smooth,155);
-      portal.querySelectorAll("path").forEach((line,i)=>{
-        animate(line,[{strokeDashoffset:1},{strokeDashoffset:0}],460,smooth,205+i*55);
-      });
+      ],475,smooth,65);
+      animate(portal.querySelector(".signal-chart"),[
+        {transform:"scale(.6,.32)",opacity:0},{transform:"scale(1)",opacity:1}
+      ],360,smooth,125);
       portal.querySelectorAll(".signal-logo i").forEach((bar,i)=>{
-        animate(bar,[{transform:"scaleY(.05)",opacity:0},{transform:"scaleY(1)",opacity:1}],285,smooth,295+i*55);
+        animate(bar,[{transform:"scaleY(.05)",opacity:0},{transform:"scaleY(1)",opacity:1}],230,smooth,155+i*40);
       });
+      animate(portal,[{opacity:0},{opacity:1}],125,"ease-out");
       await animate(portal,[
-        {clipPath:crop,opacity:0,offset:0},
-        {clipPath:crop,opacity:.15,offset:.035},
-        {clipPath:"inset(0px 0px 0px 0px round 0px)",opacity:1,offset:1}
-      ],540,push).finished;
-      if(boot!==active)return;
-      await animate(portal,[{transform:"scale(1)"},{transform:"scale(1.07)"}],155,smooth).finished;
+        {transform:from},{transform:"translate(0px,0px) scale(1.03,1.03)"}
+      ],545,push).finished;
       if(boot!==active)return;
       // El velo sale mientras entran las tarjetas. Nunca captura el foco ni bloquea un clic.
       active.animations=active.animations.filter(a=>a.effect.target===stack);
       active.portal=null;
-      cancelBoot();
+      // showRoute libera la carcasa una vez oculta, sin reiniciar el fondo entre vistas.
       location.hash="panel";
       try{
-        await portal.animate([{opacity:1,transform:"scale(1.07)"},{opacity:0,transform:"scale(1.25)"}],
-          {duration:245,easing:"ease-out",fill:"both"}).finished;
+        await portal.animate([{opacity:1,transform:"scale(1.03)"},{opacity:0,transform:"scale(1.11)"}],
+          {duration:205,easing:"ease-out",fill:"both"}).finished;
       }finally{portal.remove()}
     }catch{
       if(boot===active){cancelBoot();location.hash="panel"}
