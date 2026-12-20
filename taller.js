@@ -2,11 +2,11 @@
   'use strict';
   const root=document.documentElement;
   const scene=document.getElementById('estudio');
-  // El dibujo se genera una sola vez, cuando el perfil se hace visible.
+  // El motor de la isla solo se carga al visitar el perfil.
   const observer=new IntersectionObserver(entries=>{
     if(!entries[0].isIntersecting)return;
     observer.disconnect();
-    import('./estudio.js?v=72').then(m=>m.dibujar(scene)).catch(()=>{
+    import('./estudio.js?v=73').then(m=>m.dibujar(scene)).catch(()=>{
       scene.parentElement.hidden=true;
     });
   });

@@ -24,10 +24,10 @@
   <script src="./app.js?v=72" defer></script>
   <script src="./experience.js?v=56" defer></script>
   <script defer src="./orbita.js?v=71"></script>
-  <link rel="stylesheet" href="./taller.css?v=72">
+  <link rel="stylesheet" href="./taller.css?v=73">
   <link rel="stylesheet" href="./tinta.css?v=71">
   <script src="./tinta.js?v=71" defer></script>
-  <script src="./taller.js?v=72" defer></script>
+  <script src="./taller.js?v=73" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -175,10 +175,17 @@
           </div>
           <h2 id="perfil-titulo">Aprender hoy.<br><em>Enseñar mañana.</em></h2><p>Soy <strong>Isaac Chávez</strong>, estudiante de cuarto semestre de Pedagogía de las Ciencias Experimentales, Informática, en la Universidad Central del Ecuador.</p><p>Este espacio reúne mi proceso de aprendizaje en Estadística: organizar información, interpretar resultados y conectar el análisis de datos con mi futura labor docente.</p><div class="profile-tags"><span>Educación</span><span>Informática</span><span>Estadística</span><span>Power BI</span></div><a class="text-link" id="profile-cv" href="https://drive.google.com/file/d/1NHvATTXsvqHeRpTMMopwavdzNLYsB3RX/view?usp=sharing" target="_blank" rel="noopener noreferrer">Conocer mi trayectoria <span aria-hidden="true">↗</span></a><p class="faculty">Facultad de Filosofía, Letras y Ciencias de la Educación</p></div>
         <div class="voxel-space">
-          <canvas id="estudio" width="428" height="388" role="img" aria-label="Isla de estudio de Isaac en arte vóxel, con libros, un ordenador y un gráfico de barras."></canvas>
+          <canvas id="estudio" width="428" height="388" tabindex="0" role="group" aria-label="Isla 3D de Isaac. Arrastra o usa las flechas para girar. Inicio restablece la vista. Usa Tab para explorar los enlaces."></canvas>
+          <span class="scene-tip" aria-hidden="true" hidden></span>
           <a class="scene-link libros" href="#evidencias"><span>Portafolio ↗</span></a>
           <a class="scene-link pc" href="#documentos"><span>Documentos ↗</span></a>
           <a class="scene-link barras" href="#laboratorio"><span>Laboratorio ↗</span></a>
+          <div class="orbit-controls" role="group" aria-label="Vista de la isla">
+            <button type="button" data-turn="-1" aria-label="Girar la isla a la izquierda">‹</button>
+            <span>Arrastra para girar</span>
+            <button type="button" data-turn="1" aria-label="Girar la isla a la derecha">›</button>
+            <button type="button" data-turn="0" aria-label="Restablecer vista" title="Restablecer vista">⟲</button>
+          </div>
         </div>
       </div></section>
     <section class="contact-section" id="contacto" aria-labelledby="contacto-titulo"><div class="wrap contact-inner"><div><p class="eyebrow">EL CONOCIMIENTO CRECE CUANDO SE COMPARTE</p><h2 id="contacto-titulo">Sigamos <em>aprendiendo.</em></h2></div><a class="contact-link" href="https://github.com/ISAACJC120" target="_blank" rel="noopener noreferrer">Encuéntrame en GitHub <span aria-hidden="true">↗</span></a></div></section>
