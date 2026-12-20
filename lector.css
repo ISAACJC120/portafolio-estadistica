@@ -1,0 +1,58 @@
+/* Lector de evidencias */
+#reader{width:min(96vw,1320px);height:min(92dvh,1040px);max-height:100dvh;padding:0;overflow:hidden;--pad:clamp(10px,1.5vw,22px)}
+#reader[open]{display:flex;flex-direction:column}
+#reader.max{width:100vw;height:100dvh;max-width:none;border:0;border-radius:0}
+body:has(#reader[open]){overflow:hidden}
+#reader .dialog-bar{padding:12px var(--pad);border-bottom:1px solid var(--line)}
+#reader-name{font-size:clamp(.95rem,1.5vw,1.24rem);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#reader button,#reader input{font:500 1rem/1.25 var(--sans,system-ui);padding:8px 11px;min-height:39px;border-radius:10px}
+#reader button:disabled{opacity:.45;cursor:default}
+#reader button[hidden],#reader [hidden]{display:none!important}
+#reader .close-dialog{flex:none;font-size:1.35rem}
+.paper-tools,.paper-options,.ai-heading,#paper-query div{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.paper-tools{padding:10px var(--pad);font-size:.95rem}
+.paper-tools button{min-width:38px}
+#page-no{width:64px;text-align:center}
+#page-total{color:var(--muted);font-variant-numeric:tabular-nums}
+#original-pdf{margin-left:auto;color:var(--accent-ink);padding:5px}
+#reader #read-ai,#paper-query button{background:var(--accent);color:var(--on-accent);font-weight:650}
+#paper-split{display:flex;min-height:0;flex:1;border-top:1px solid var(--line)}
+#sheet{background:radial-gradient(ellipse at center,#252746,#090a1b);color:white;overflow:auto;flex:1;min-width:0;padding:12px;overscroll-behavior:contain}
+#sheet canvas{display:block;margin:auto;box-shadow:0 7px 28px #0007;max-width:none}
+#sheet-state{display:block;padding:18px;text-align:center}
+#sheet-state:empty{display:none}
+#paper-assistant{width:clamp(322px,33%,414px);padding:var(--pad);background:var(--soft);border-left:1px solid var(--line);overflow:auto;overscroll-behavior:contain}
+.ai-heading{font-size:1.3rem;gap:12px;margin-bottom:18px}
+.ai-heading small{margin-left:auto;color:var(--accent-ink);font-size:.83rem}
+.mini-core{height:30px;width:30px;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#5defff 8%,#6347ee 50%,#130c3c 69%,#e161cf);box-shadow:0 0 15px #9771fa88}
+#paper-query div{margin:8px 0 14px;flex-wrap:nowrap}
+#paper-term{flex:1;width:0;min-width:0}
+#paper-query button{flex-shrink:0}
+#passages button{font-weight:400}
+#reader .paper-options button{font-size:.94rem}
+#paper-help,#paper-info{font-size:.92rem;line-height:1.45;margin:14px 0;color:var(--muted)}
+#paper-info{color:var(--accent-ink);font-weight:600}
+#passages button{display:block;text-align:left;width:100%;line-height:1.55;margin-top:9px;overflow-wrap:anywhere;white-space:pre-line}
+#passages small{display:block;color:var(--accent-ink);margin-bottom:6px}
+#reader mark{background:#77ebfa;color:#101427;border-radius:3px}
+@media(max-width:760px){
+ #reader{width:100vw;height:100dvh;max-width:100vw;border:0;border-radius:0}
+ #paper-split{flex-direction:column}
+ #paper-assistant{width:100%;height:53%;border-left:0;border-top:1px solid var(--line)}
+ .paper-tools{gap:4px;padding-block:6px}
+ #reader button,#reader input{padding:7px 9px;font-size:.93rem}
+ #page-no{width:50px}
+ #reader #fit{font-size:.84rem}
+ #sheet{padding:6px}
+}
+
+#atlas .orbit-core{width:108px;height:108px;margin:19px auto 26px;background:radial-gradient(circle at 38% 36%,#a4ffff,#4ae0ff88 10%,#4241b644 30%,#171c4c 63%,#9454fe88);box-shadow:inset 0 0 24px #738bffc4,0 0 36px #5658ea55}
+#atlas .orbit-core i{display:none}
+#atlas .orbit-core canvas{width:206px;height:auto}
+#atlas:has(#jarvis-matches:not([hidden])) .orbit-core{display:block;width:56px;height:56px;margin:8px auto}
+#atlas:has(#jarvis-matches:not([hidden])) .orbit-core canvas{width:112px}
+html[data-motion=on] #reader.speaking .mini-core{animation:breath .6s infinite alternate}
+html[data-quality=eco] :is(.signal-orbit,.case-mesh,.scene-cut svg){filter:none;box-shadow:none}
+html[data-quality=eco] dialog::backdrop{backdrop-filter:none}
+html[data-quality=eco] .warp-field{display:none}
+@media(max-width:440px){#atlas .orbit-core canvas{width:177px}}

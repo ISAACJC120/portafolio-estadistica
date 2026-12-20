@@ -1,4 +1,20 @@
 /* Proyección de dos modelos de datos y de una órbita alrededor del teclado. */
+// Muestra breve de cadencia al entrar. El ajuste reduce únicamente efectos decorativos.
+(() => {
+  const root=document.documentElement;
+  const low=!!navigator.connection?.saveData||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4;
+  root.dataset.quality=low?'eco':'normal';
+  if(low||root.dataset.motion==='off')return;
+  let n=0,last=0,slow=0;
+  function sample(t){
+    if(document.hidden||root.dataset.motion==='off')return;
+    if(last&&t-last>28)slow++;
+    last=t;
+    if(++n<55)requestAnimationFrame(sample);
+    else if(slow>11)root.dataset.quality='eco';
+  }
+  requestAnimationFrame(sample);
+})();
 (() => {
   'use strict';
   const root = document.documentElement;
@@ -108,7 +124,7 @@
     ctx.clearRect(0,0,w,h);
     const narrow=w<=740,alpha=light?.62:1;
     ctx.globalAlpha=alpha;
-    for(let j=0;j<110;j++){
+    for(let j=0;j<(root.dataset.quality==='eco'?55:110);j++){
       const x=((j*237.13)%997)/997*w,y=((j*372.63)%791)/791*h;
       ctx.fillStyle=light?'#4b35934a':'#bdb4ff45';
       ctx.fillRect(x,y,1.6,1.6);
@@ -136,7 +152,7 @@
     const gradient=ctx.createLinearGradient(0,0,w,0);
     gradient.addColorStop(0,'#6361ff00');gradient.addColorStop(.22,'#6567ff36');gradient.addColorStop(.56,'#46caff77');gradient.addColorStop(1,'#b478ff8c');
     ctx.strokeStyle=gradient;ctx.lineWidth=.76;ctx.globalAlpha=alpha*.7;
-    for(let row=0;row<22;row++){
+    for(let row=0;row<22;row+=root.dataset.quality==='eco'?2:1){
       ctx.beginPath();
       for(let i=0;i<=120;i++){
         const x=i/120, y=cy+size*(.69+.009*row+.09*sin(11*x+.07*row+t*.36)-.29*Math.exp(-((x-.94)**2)/.015));
@@ -147,13 +163,13 @@
     ctx.globalAlpha=1;
   }
   function animate(ms){
-    if(ms-last>=42){t=ms*.001;draw();last=ms}
+    if(ms-last>=(root.dataset.quality==='eco'?75:42)){t=ms*.001;draw();last=ms}
     frame=requestAnimationFrame(animate);
   }
   function layout(){
     cancelAnimationFrame(frame);
     if(root.dataset.view!=='inicio'||document.hidden||root.classList.contains('is-booting'))return;
-    const bounds=canvas.getBoundingClientRect(), box=stack.getBoundingClientRect(),ratio=Math.min(devicePixelRatio,1.7);
+    const bounds=canvas.getBoundingClientRect(), box=stack.getBoundingClientRect(),ratio=Math.min(devicePixelRatio,root.dataset.quality==='eco'?1:1.7);
     w=bounds.width;h=bounds.height;size=stack.offsetWidth;
     if(!size)return;
     cx=box.x+box.width/2-bounds.x;cy=box.y+box.height/2-bounds.y;
@@ -162,7 +178,7 @@
     if(root.dataset.motion!=='off')frame=requestAnimationFrame(animate);
   }
   new ResizeObserver(layout).observe(canvas);
-  new MutationObserver(layout).observe(root,{attributes:true,attributeFilter:['data-theme','data-view','data-motion','class']});
+  new MutationObserver(layout).observe(root,{attributes:true,attributeFilter:['data-theme','data-view','data-motion','data-quality','class']});
   document.addEventListener('visibilitychange',layout);
   layout();
 })();
@@ -180,7 +196,7 @@
     if(document.hidden||root.dataset.view!=='inicio'||root.classList.contains('is-booting'))return;
     const w=face.offsetWidth,h=face.offsetHeight,d=w/20;
     if(!w||!h)return;
-    const scale=Math.min(devicePixelRatio||1,2);
+    const scale=Math.min(devicePixelRatio||1,root.dataset.quality==='eco'?1:2);
     const cw=Math.round(w*1.5*scale),ch=Math.round(h*1.5*scale);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
     ctx.setTransform(scale,0,0,scale,cw/2,ch/2);
@@ -246,12 +262,22 @@
   let frame,last=-100;
   function render(ms){
     if(!dialog.open||document.hidden)return;
-    if(ms-last>=42){
+    const eco=root.dataset.quality==='eco';
+    if(ms-last>=(eco?55:30)){
       const t=ms/1000,c=Math.cos(t*.65),s=Math.sin(t*.65);
       const talk=dialog.classList.contains('speaking')&&root.dataset.motion==='on';
       ctx.clearRect(0,0,336,220);
-      for(const [x,y,z] of points){
-        const dz=x*s+z*c,r=78+(talk?6*Math.sin(14*t+6*y):2*Math.sin(3*t+8*y));
+      const energy=talk?window.energiaJarvis():0;
+      const halo=ctx.createRadialGradient(168,110,42,168,110,106);
+      halo.addColorStop(0,'#0a163822');halo.addColorStop(.55,'#4ecbff38');halo.addColorStop(1,'#6d43ff00');
+      ctx.fillStyle=halo;ctx.fillRect(0,0,336,220);
+      for(let ring=0;ring<3;ring++){
+        ctx.strokeStyle=['#76faffaa','#c6a0ff99','#fc72c499'][ring];
+        ctx.beginPath();ctx.ellipse(168,110,96+energy*9,25+energy*15,t*.28+ring*1.05,0,Math.PI*2);ctx.stroke();
+      }
+      for(let i=0;i<points.length;i+=eco?2:1){
+        const [x,y,z]=points[i];
+        const dz=x*s+z*c,r=78+(talk?energy*(12+6*Math.sin(14*t+6*y)):2*Math.sin(3*t+8*y));
         ctx.globalAlpha=.5+dz*.4;ctx.fillStyle=y>.35?'#ff92e4':dz>.25?'#b6fbff':'#afa1ff';
         ctx.beginPath();ctx.arc(168+r*(x*c-z*s),110+r*y,1.8+dz*.95,0,2*Math.PI);ctx.fill();
       }

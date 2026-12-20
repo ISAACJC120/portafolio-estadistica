@@ -9,9 +9,9 @@
   <title>Modo administrador — Isaac Chávez</title>
   <link rel="icon" href="./favicon.svg">
   <link rel="stylesheet" href="./styles.css?v=42">
-  <link rel="stylesheet" href="./editor.css?v=54">
+  <link rel="stylesheet" href="./editor.css?v=60">
   <script defer src="./datos.js?v=51"></script>
-  <script defer src="./editor.js?v=55"></script>
+  <script defer src="./editor.js?v=60"></script>
 </head>
 <body>
 <main>
@@ -56,6 +56,18 @@
   <form id="editor" autocomplete="off">
     <fieldset id="inputs" disabled>
       <legend class="sr-only">Preparar los documentos</legend>
+      <div class="memory-tools">
+        <div class="actions"><button type="button" id="stash">Guardar borrador</button><button type="button" id="resume" hidden>Abrir borrador</button><button type="button" id="discard" hidden>Borrar borrador</button></div>
+        <p id="draft-status" role="status">El borrador incluye tus PDF y se guarda únicamente en este navegador. Úsalo en tu equipo personal.</p>
+        <details id="history"><summary>Recuperar desde GitHub</summary>
+          <p>Busca una versión anterior. Puedes traer un trabajo como ficha nueva sin sustituir el resto. Revisa la ficha antes de publicar.</p>
+          <button type="button" id="versions">Consultar historial</button>
+          <label for="revisions" hidden>Versión del portafolio<select id="revisions"></select></label>
+          <label for="prior-entry" hidden>Trabajo de esa versión<select id="prior-entry"></select></label>
+          <button type="button" id="recover" hidden>Recuperar como borrador</button>
+          <p id="past-status" role="status"></p>
+        </details>
+      </div>
       <label for="group">Apartado</label><select id="group"></select>
       <label for="batch-unit">Unidad para los próximos archivos</label>
       <select id="batch-unit"></select>

@@ -76,4 +76,13 @@ article{scroll-margin-top:16px}
 #result{display:block;margin:16px 0}
 #panel h1{font-size:clamp(2rem,6vw,3rem)}
 #state,#source{overflow-wrap:anywhere}
+.memory-tools{background:var(--surface);border:1px solid var(--line);padding:16px;border-radius:16px;margin:18px 0}
+.memory-tools p{color:var(--muted);font-size:.95rem;line-height:1.5}
+.memory-tools summary{font-weight:600}
+#history{margin:8px 0 0;border-top:1px solid var(--line);padding-top:8px}
+#history button{margin-top:10px}
+#stash,#recover{color:var(--accent-ink)}
+#discard{color:#ffaab5}
+#draft-status.error,#past-status.error{color:#ffbdcf}
+#history select{max-width:100%}
 

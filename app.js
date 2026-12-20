@@ -145,9 +145,7 @@
     $("evidence-toolbar").hidden = evidence.length === 0;
     $("archive-note").textContent = failure ? "No se pudo cargar el archivo. Comprueba tu conexión y vuelve a intentarlo." : "";
     $("archive-note").hidden = !failure;
-    const reader=$("reader"), frame=reader.querySelector("iframe");
-    reader.querySelector("button").onclick=()=>reader.close();
-    reader.onclose=()=>frame.removeAttribute("src");
+    const reader=$("reader");
     sections.forEach(s => { const option = nodo("option", "", s.nombre); option.value = s.id; filter.append(option); });
     function item(e) {
       const article = nodo("article", "evidence-item");
@@ -167,9 +165,7 @@
         const preview=nodo("button","text-link","Ver PDF");
         preview.type="button";
         preview.onclick=()=>{
-          $("reader-name").textContent=e.titulo;
-          frame.src=reader.querySelector("a").href=pdf;
-          reader.showModal();
+          window.leerDocumento(pdf,e.titulo,null,e.portada);
         };
         if(/^[0-9a-f]{12}$/.test(e.portada)){
           const image=nodo('img','page-image');
@@ -274,7 +270,7 @@
             if(!row.isConnected||location.hash!==route)return;
             row.focus({preventScroll:true});
             row.scrollIntoView({block:'center',behavior:'instant'});
-            if(pdf&&localPdf(e)&&!reader.open)row.querySelector('button')?.click();
+            if(pdf&&localPdf(e)&&!reader.open)window.leerDocumento(localPdf(e),e.titulo,typeof pdf==='string'?pdf:null,e.portada);
           });
         };
         if(location.hash===route)reveal();

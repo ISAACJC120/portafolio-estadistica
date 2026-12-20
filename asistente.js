@@ -78,6 +78,18 @@
   function highlight(index){
     for(const [i,li] of [...script.children].entries())li.classList.toggle('current-step',i===index);
   }
+  let pulse=0, meterContext;
+  function pulseWord(){pulse=performance.now()}
+  window.energiaJarvis=()=>{
+    if(!active)return 0;
+    if(active.analyser){
+      active.analyser.getByteTimeDomainData(active.wave);
+      let sum=0;
+      for(const a of active.wave)sum+=(a-128)**2;
+      return Math.min(1,Math.sqrt(sum/active.wave.length)/20);
+    }
+    return Math.max(.12,1-(performance.now()-pulse)/235);
+  };
   function indicator(){
     const playing=Boolean(active), lab=active?.kind==='lab';
     say.textContent=playing?'Detener':'Escuchar';
@@ -85,10 +97,14 @@
     dialog.classList.toggle('speaking',playing);
     open.classList.toggle('speaking',playing);
     labPlay.classList.toggle('speaking',lab);
+    const reading=active?.kind==='document';
+    $('hear-page').textContent=reading?'Detener':'Escuchar';
+    $('reader').classList.toggle('speaking',reading);
     if(!lab)highlight(-1);
   }
   function releaseAudio(session){
     clearTimeout(session.timeout);
+    session.node?.disconnect();session.analyser?.disconnect();
     session.stopReport?.();
     session.stopReport=null;
     const player=session.player;
@@ -126,6 +142,17 @@
       const player=session.player=new Audio(file);
       player.defaultPlaybackRate=player.playbackRate=style.value==='slow' ? .86 : style.value==='natural' ? 1.06 : 1;
       player.onerror=failed;
+      if(dialog.open&&window.AudioContext&&player instanceof HTMLMediaElement){
+        try{
+          meterContext??=new AudioContext();
+          if(meterContext.state==='running'){
+            const analyser=meterContext.createAnalyser();analyser.fftSize=256;
+            const node=meterContext.createMediaElementSource(player);
+            node.connect(meterContext.destination);node.connect(analyser);
+            Object.assign(session,{node,analyser,wave:new Uint8Array(analyser.fftSize)});
+          }
+        }catch{/* El reproductor conserva la salida nativa. */}
+      }
       player.onended=()=>{if(session.player===player)done()};
       player.onplaying=()=>{if(session.player===player)clearTimeout(session.timeout)};
       if(session.kind==='lab'){
@@ -202,12 +229,21 @@
       u.rate=session.style.rate*(lab ? .96 : 1);
       // Agrupar por idea conserva las pausas y evita una cola larga en móviles.
       session.utterance=u;
+      u.onstart=u.onboundary=()=>{if(active===session)pulseWord()};
       u.onend=()=>{if(session.utterance===u)next(index+1)};
       u.onerror=()=>{if(session.utterance===u)finish(true)};
       try{synth.speak(u)}catch{finish(true)}
     }
     const clip=recording(lines);
     const browserVoice=()=>canSpeak?next(0):finish(true);
+    if(kind==='document'){
+      session.voice=available.find(v=>v.localService);
+      if(!session.voice){
+        $('paper-info').textContent='No hay voz local en español. Puedes leer el texto aquí.';
+        return finish(false);
+      }
+      return browserVoice();
+    }
     if(clip)playClip(session,clip,lines,()=>finish(false),browserVoice);
     else if(hasClips&&!voices.value&&narration&&lines===analysis){
       const fallback=()=>{
@@ -253,6 +289,7 @@
   // El encendido y los módulos se anuncian por acción directa del visitante.
   // La carga inicial, el historial, los filtros y las teclas numéricas son silenciosos.
   document.addEventListener('jarvis:silencio',stop);
+  document.addEventListener('jarvis:documento',event=>speak(event.detail,{kind:'document',manual:true}));
   document.addEventListener('atlas:encender',()=>{
     speak(frases.bienvenida,{kind:'intro',destination:'#panel'});
   });
@@ -275,7 +312,9 @@
       if(required)reply(archive?'No se pudo cargar el archivo de trabajos. Actualiza la página e inténtalo otra vez.':'Estoy cargando las evidencias. Repite la búsqueda en un momento.');
       return required;
     }
-    const results=archive.buscar(cmd);
+    const instruction=cmd.match(/^(?:jarvis )?(resume|resumir|resumeme|lee|leeme|leer) (.+)$/);
+    const mode=instruction?(instruction[1].startsWith('res')?'summary':'page'):null;
+    const results=archive.buscar(mode?instruction[2]+' pdf':cmd);
     if(!results.length){
       if(required)reply('No encontré trabajos con esos datos. Prueba con menos palabras o cambia de unidad.');
       return required;
@@ -283,9 +322,9 @@
     const openPDF=/\b(?:abrir|abre|abreme|ver|muestra|muestrame)\b/.test(cmd)&&/\bpdf\b/.test(cmd);
     function choose({e}){
       stop();dialog.close('navigate');
-      archive.mostrar(e,openPDF);
+      archive.mostrar(e,mode||openPDF);
     }
-    if(results.length===1&&(/\b(?:abre|abrir|abreme|llevame)\b/.test(cmd)||openPDF)){
+    if(results.length===1&&(/\b(?:abre|abrir|abreme|llevame)\b/.test(cmd)||openPDF||mode)){
       choose(results[0]);return true;
     }
     const first=results[0].e;
@@ -320,6 +359,9 @@
   function ask(text){
     matches.hidden=true;matches.replaceChildren();
     const cmd=norm(text);
+    if(/^(?:jarvis )?(?:resume|resumir|resumeme|(?:lee|leeme|leer) (?!resultados|mis datos|datos|media))/.test(cmd)){
+      findWork(cmd,true);return;
+    }
     const unit=cmd.match(/\b(?:unidad|u)\s*(1|2|3|4|uno|una|dos|tres|cuatro)\b/);
     const all=cmd.includes('todo el curso');
     const target=/\b(desafio|reto|jugar|histograma)\b/.test(cmd);

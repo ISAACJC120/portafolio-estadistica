@@ -19,7 +19,7 @@ En **Jarvis** puedes escribir «unidad dos», «todo el curso», «histograma» 
 
 ## Buscar y consultar trabajos
 
-Jarvis busca en el índice publicado, incluso cuando se ha filtrado otra unidad. Prueba «Busca dispersión en la unidad 1», «Abre el PDF del mapa 1» o «¿Qué aprendí sobre tendencia central?». Las coincidencias se calculan en el dispositivo usando el título, la sección, el número, la unidad, la descripción y la reflexión. No hay OCR ni búsquedas en el interior de los PDF.
+Jarvis busca en el índice publicado, incluso cuando se ha filtrado otra unidad. Prueba «Busca dispersión en la unidad 1», «Abre el PDF del mapa 1» o «¿Qué aprendí sobre tendencia central?». Las coincidencias se calculan en el dispositivo usando el título, la sección, el número, la unidad, la descripción y la reflexión. Dentro del visor, pulsa **Jarvis** para buscar dentro del PDF, escuchar el texto con una voz local en español o leer una selección de fragmentos por página. También puedes escribir «Resume el sílabo». Los documentos escaneados se reconocen en el dispositivo, página por página, con un botón para cancelar. Los tres mapas manuscritos iniciales tienen guías descriptivas vinculadas a sus miniaturas. El panel permite guardar un borrador en el navegador y recuperar fichas eliminadas desde versiones anteriores.
 
 Al publicar o reemplazar un PDF, el administrador genera una miniatura WebP de la primera página con [PDF.js de Mozilla](https://github.com/mozilla/pdf.js) 6.5.438 (archivos de distribución pdf.min.mjs y pdf.worker.min.mjs servidos como .js, [licencia Apache 2.0](LICENSE-pdfjs.txt)). El lector público solo descarga la miniatura hasta que se abre el PDF. El editor permite publicar sin miniatura si la primera página no es legible.
 
@@ -70,6 +70,8 @@ La suma usa compensación para reducir errores de coma flotante. Los resultados 
 Con más de 30 valores distintos se grafican los 30 más frecuentes, ordenados numéricamente. La tabla conserva todos. El explorador adicional del laboratorio es un modelo matemático ilustrativo de densidad normal con media cero, no un gráfico de calificaciones.
 
 ## Créditos
+
+Reconocimiento en español mediante [Tesseract.js](https://github.com/naptha/tesseract.js) 6.0.1, tesseract.js-core 6.0.0 ([Apache 2.0](ocr-tesseract.js-core-LICENSE.txt)) y [datos en español](https://github.com/tesseract-ocr/tessdata_fast) distribuidos por @tesseract.js-data/spa 1.0.0. Se incluyen el intérprete y los datos locales. La lectura no usa claves de IA ni servicios de análisis externos.
 
 Space Grotesk se distribuye localmente con la [licencia SIL Open Font License](LICENSE-Space-Grotesk.txt). Los archivos históricos de QR se conservan con su licencia original y no se cargan en la página.
 

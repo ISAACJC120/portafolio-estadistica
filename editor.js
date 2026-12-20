@@ -376,6 +376,13 @@
       const packet=prepare(),token=session;
       busy=true;$('inputs').disabled=true;$('state').scrollIntoView({block:'center'});
       const {sha,skipped}=await publish(token,packet);
+      if(draftVersion){
+        try{
+          const stored=await vault('get',null,draftKey);
+          if(stored?.time===draftVersion)await vault('delete',null,draftKey);
+          draftVersion='';await showDraft();
+        }catch{draftState('Publicado. No se pudo quitar el borrador local anterior.',true)}
+      }
       busy=false;dirty=false;$('sync').disabled=true;$('again').hidden=false;
       status('Guardado en GitHub. Cuando termine la publicación de Pages, vuelve al portafolio para ver los cambios.'+(skipped?' PDF publicados sin miniatura porque no se pudo leer la primera página: '+skipped+'.':''));
       $('result').href='https://github.com/'+repo+'/commit/'+sha;
@@ -405,6 +412,7 @@
       add(null,entry);
     }
     changeGroup();$('inputs').disabled=false;status('');
+    resetEntries();$('revisions').parentElement.hidden=true;historyPage=1;showDraft();
     $('source').textContent='Índice de GitHub actualizado · '+data.evidencias.length+' '+(data.evidencias.length===1?'evidencia publicada':'evidencias publicadas');
   }
   $('sync').onclick=async()=>{
@@ -419,7 +427,7 @@
   // GitHub comprueba la identidad al entrar y los permisos en cada escritura.
   const vaultName='portafolio-estadistica-v1';
   const bytes=new TextEncoder();
-  function vault(action,value){
+  function vault(action,value,key=repo){
     return new Promise((resolve,reject)=>{
       const open=indexedDB.open(vaultName,1);
       open.onupgradeneeded=()=>open.result.createObjectStore('device');
@@ -429,12 +437,144 @@
         const db=open.result;
         const tx=db.transaction('device',action==='get'?'readonly':'readwrite');
         const store=tx.objectStore('device');
-        const request=action==='put'?store.put(value,repo):store[action](repo);
+        const request=action==='put'?store.put(value,key):store[action](key);
         tx.oncomplete=()=>{db.close();resolve(request.result)};
         tx.onabort=()=>{db.close();reject(tx.error)};
       };
     });
   }
+  // Nunca se serializan el formulario de acceso ni la sesión.
+  const draftKey=repo+'/draft-v1';
+  let draftVersion='';
+  function draftState(message,invalid=false){
+    $('draft-status').textContent=message;
+    $('draft-status').classList.toggle('error',invalid);
+  }
+  async function showDraft(){
+    try{
+      const stored=await vault('get',null,draftKey);
+      $('resume').hidden=$('discard').hidden=!stored;
+      draftState(stored?'Borrador local del '+new Date(stored.time).toLocaleString('es-EC')+'. Solo se guarda en este navegador.':'El borrador incluye tus PDF y se guarda únicamente en este navegador. Úsalo en tu equipo personal.');
+    }catch{draftState('Este navegador no permite guardar borradores.',true)}
+  }
+  function capture(){
+    const rows=[];
+    for(const d of drafts.values()){
+      const values=Object.fromEntries(Object.entries(d.fields).map(([k,input])=>[k,input.value]));
+      rows.push({group:d.seccion,values,file:d.file,prior:d.original,removed:d.removed,dropPdf:d.dropPdf});
+    }
+    const notes=new Map(savedNotes);notes.set(current,$('reflection').value);
+    return {time:Date.now(),base:JSON.stringify(original),rows,notes,current,unit:$('batch-unit').value};
+  }
+  $('stash').onclick=async()=>{
+    if(!session||busy||checking)return;
+    try{
+      const old=await vault('get',null,draftKey);
+      if(old&&old.time!==draftVersion&&!confirm('¿Reemplazar el borrador guardado en este navegador?'))return;
+      const data=capture();
+      await vault('put',data,draftKey);draftVersion=data.time;
+      await showDraft();
+    }catch{draftState('No se pudo guardar el borrador. Comprueba el espacio disponible y mantén la pestaña abierta.',true)}
+  };
+  $('discard').onclick=async()=>{
+    if(!session||!confirm('¿Borrar el borrador de este navegador? GitHub y las fichas abiertas quedarán intactos.'))return;
+    try{await vault('delete',null,draftKey);draftVersion='';await showDraft()}
+    catch{draftState('No se pudo borrar el borrador.',true)}
+  };
+  $('resume').onclick=async()=>{
+    if(!session||busy||checking)return;
+    try{
+      const data=await vault('get',null,draftKey);
+      if(!data||!session)return;
+      if(data.base!==JSON.stringify(original))return draftState('El índice cambió desde que guardaste. El borrador se conserva, pero no se aplicará sobre otra versión.',true);
+      if(dirty&&!confirm('¿Reemplazar los cambios de esta pestaña por el borrador?'))return;
+      list.replaceChildren();drafts.clear();savedNotes.clear();
+      for(const [k,v] of data.notes)savedNotes.set(k,v);
+      for(const item of data.rows){
+        current=item.group;
+        const fields=add(item.file,item.prior);
+        for(const [k,field] of Object.entries(fields))field.value=item.values[k]??'';
+        const row=fields.titulo.closest('article'),d=drafts.get(row);
+        d.removed=!!item.removed;d.dropPdf=!!item.dropPdf;
+        showFields(row,d,!d.original&&!d.removed);
+      }
+      current='';select.value=data.current;$('batch-unit').value=data.unit;changeGroup();
+      draftVersion=data.time;dirty=true;$('approve').checked=false;
+      draftState('Borrador abierto. Revisa las fichas y las eliminaciones antes de publicar.');
+    }catch{draftState('No se pudo abrir el borrador.',true)}
+  };
+  let oldEntries=[],historyPage=1;
+  const past=(s,err=false)=>{$('past-status').textContent=s;$('past-status').classList.toggle('error',err)};
+  async function historyGet(path,raw=false){
+    const res=await fetch(api+path,{credentials:'omit',redirect:'error',cache:'no-store',signal:AbortSignal.timeout(30000),
+      headers:{Authorization:'Bearer '+session,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'}});
+    if(!res.ok)throw Error('GitHub no pudo abrir esa versión. Comprueba la conexión o elige otra.');
+    return res;
+  }
+  async function historyAction(fn){
+    if(!session||checking||busy)return;
+    checking=true;$('inputs').disabled=true;past('Consultando GitHub…');
+    try{await fn()}catch(err){past(err.message,true)}
+    finally{checking=false;$('inputs').disabled=false}
+  }
+  function resetEntries(){
+    oldEntries=[];$('prior-entry').replaceChildren();
+    $('prior-entry').parentElement.hidden=$('recover').hidden=true;
+  }
+  $('versions').onclick=()=>historyAction(async()=>{
+    const res=await historyGet('/commits?path=archivo.json&sha=main&per_page=30&page='+historyPage);
+    const commits=await res.json();
+    const rev=$('revisions');
+    if(historyPage===1){rev.replaceChildren(new Option('Selecciona una versión…',''));resetEntries()}
+    for(const {sha,commit} of commits){
+      const label=new Date(commit.committer.date).toLocaleString('es-EC')+' · '+sha.slice(0,7);
+      rev.add(new Option(label,sha));
+    }
+    rev.parentElement.hidden=rev.options.length<2;
+    const more=commits.length===30;
+    historyPage=more?historyPage+1:1;
+    $('versions').textContent=more?'Ver versiones anteriores':'Actualizar historial';
+    past('Elige una versión previa a la eliminación.');
+  });
+  $('revisions').onchange=()=>historyAction(async()=>{
+    resetEntries();
+    const ref=$('revisions').value;
+    if(!/^[a-f0-9]{40}$/.test(ref))return past('Elige una versión.');
+    const data=await (await historyGet('/contents/archivo.json?ref='+ref,true)).json();
+    const entries=$('prior-entry');
+    for(const e of data.evidencias){
+      const g=groups.find(g=>g.id===e.seccion);
+      if(!g||(!pdfPath(e.pdf)&&!driveId(e.url)))continue;
+      const exists=[...drafts.values()].some(d=>!d.removed&&d.seccion===e.seccion&&
+        ((e.pdf&&d.original?.pdf===e.pdf)||(driveId(e.url)&&driveId(e.url)===driveId(d.fields.url.value))));
+      if(exists)continue;
+      entries.add(new Option(g.nombre+' · '+e.numero+' · '+e.titulo,String(oldEntries.length)));
+      oldEntries.push(e);
+    }
+    entries.parentElement.hidden=$('recover').hidden=!oldEntries.length;
+    past(oldEntries.length?'Se muestran trabajos ausentes del índice actual.':'No hay trabajos eliminados en esta versión.');
+  });
+  $('recover').onclick=()=>historyAction(async()=>{
+    const e=oldEntries[Number($('prior-entry').value)],ref=$('revisions').value;
+    if(!e||!/^[a-f0-9]{40}$/.test(ref))return past('Selecciona otra versión.');
+    let file=null;
+    if(pdfPath(e.pdf)){
+      const data=await (await historyGet('/contents/'+e.pdf+'?ref='+ref,true)).blob();
+      if(data.size>20000000||files().reduce((n,d)=>n+d.file.size,0)+data.size>60000000)throw Error('El PDF supera el límite del lote.');
+      if(await data.slice(0,5).text()!=='%PDF-')throw Error('No se encontró un PDF legible.');
+      file=new File([data],e.pdf.split('/').pop(),{type:'application/pdf'});
+    }
+    if(!session)return;
+    select.value=e.seccion;changeGroup();
+    const used=[...drafts.values()].some(d=>d.seccion===current&&Number(d.fields.numero.value)===Number(e.numero));
+    const fields=add(file);
+    for(const [k,input] of Object.entries(fields)){
+      if(k==='numero'&&used)continue;
+      input.value=e[k]??'';
+    }
+    resetEntries();update();past('Ficha recuperada en el editor. Revisa el número y publica cuando esté lista.');
+    fields.titulo.focus();
+  });
   async function derive(password,salt){
     const base=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveKey']);
     return crypto.subtle.deriveKey({name:'PBKDF2',salt,hash:'SHA-256',iterations:600000},base,
@@ -513,7 +653,7 @@
   window.addEventListener('pagehide',()=>lock('Vuelve a entrar para continuar.'));
   $('exit').onclick=()=>{
     if(busy||checking)return status('Espera a que termine la operación.',true);
-    if(dirty&&!confirm('¿Cerrar sesión y descartar los cambios sin publicar?'))return;
+    if(dirty&&!confirm('¿Cerrar sesión? Solo se conservará la última versión que guardaste como borrador.'))return;
     dirty=false;lock('Sesión cerrada.');location.reload();
   };
   $('forget').onclick=async()=>{

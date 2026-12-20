@@ -17,3 +17,9 @@ La sesión se bloquea tras 15 minutos de inactividad. Los cambios pendientes per
 ## Entrega
 
 El límite es de 20 MB por PDF y 60 MB por envío. Verifica que los PDF estén completos, legibles y coincidan con el portafolio físico. El editor no sube documentos a Drive. Comprueba los enlaces individuales en una ventana privada antes de entregar.
+
+## Borrador y recuperación
+
+Pulsa **Guardar borrador** antes de salir y **Abrir borrador** para continuar en el mismo navegador y dirección. El borrador guarda las fichas y los PDF en este dispositivo. Usa un equipo personal y evita borrar los datos del sitio. Se admite un borrador a la vez. Si el índice publicado ha cambiado, el editor evita aplicar automáticamente datos de una versión anterior.
+
+Para recuperar un trabajo eliminado, abre **Recuperar desde GitHub** y pulsa **Consultar historial**. Escoge una versión anterior a la eliminación, selecciona la evidencia y pulsa **Recuperar como borrador**. Revisa los datos y el PDF. La ficha se incorpora al lote sin reemplazar las demás. Para conservarla al salir, guarda el borrador. Para hacerla pública, confirma y pulsa **Publicar cambios**.
