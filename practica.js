@@ -215,15 +215,17 @@
     root.replaceChildren(strip,track,h,answers,output,next);
     tick();heading(h);
   }
-  function show(challenge){
-    root.hidden=!challenge;$("workbench").hidden=challenge;
-    pressed("challenge-tab",challenge);pressed("analyze-tab",!challenge);
+  function show(challenge,simulation=false){
+    $("simulations").hidden=!simulation;pressed("simulation-tab",simulation);
+    root.hidden=!challenge;$("workbench").hidden=challenge||simulation;
+    pressed("challenge-tab",challenge);pressed("analyze-tab",!challenge&&!simulation);
     if(!challenge&&game?.mode===1){clearInterval(timer);game=null;menu()}
     if(challenge){
       document.dispatchEvent(new Event("jarvis:silencio"));
       if(!root.childElementCount)menu();
     }
   }
+  $("simulation-tab").onclick=()=>show(false,true);
   $("challenge-tab").onclick=()=>show(true);
   $("analyze-tab").onclick=()=>show(false);
   document.addEventListener("jarvis:practica",({detail})=>{

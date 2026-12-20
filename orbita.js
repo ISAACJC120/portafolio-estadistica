@@ -192,6 +192,7 @@
   let request=0,until=0;
   const pi=Math.PI;
   function paint(time){
+    if(rig.classList.contains("three-ready")){request=0;return}
     request=0;
     if(document.hidden||root.dataset.view!=='inicio'||root.classList.contains('is-booting'))return;
     const w=face.offsetWidth,h=face.offsetHeight,d=w/20;

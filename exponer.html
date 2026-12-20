@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="./favicon.svg">
+  <title>Exposición · Isaac Chávez</title>
+  <link rel="stylesheet" href="./reveal.css">
+  <link rel="stylesheet" href="./tinta.css?v=71">
+  <link rel="stylesheet" href="./exponer.css?v=71">
+  <script defer src="./tinta.js?v=71"></script>
+  <script defer src="./qrcode.min.js"></script>
+  <script type="module" src="./exponer.js?v=71"></script>
+</head>
+<body>
+<header>
+  <a href="./#evidencias" id="back">← Portafolio</a>
+  <h1>Exposición</h1>
+  <time id="clock" title="Tiempo de exposición">00:00</time>
+</header>
+<main class="reveal" aria-label="Presentación del documento"><div class="slides"></div></main>
+<p id="notice" role="status">Preparando la presentación…</p>
+<div id="ink-tools" class="ink-tools" hidden></div>
+<footer>
+  <button id="prior" aria-label="Página anterior">←</button>
+  <span id="current" aria-live="polite"></span>
+  <button id="after" aria-label="Página siguiente">→</button>
+  <button id="annotate" aria-controls="ink-tools" aria-expanded="false">✎ Anotar</button>
+  <button id="share" aria-label="Compartir PDF por código QR">QR</button>
+  <button id="screen" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+</footer>
+<dialog aria-labelledby="qr-name">
+  <h2 id="qr-name">Abrir el PDF original</h2>
+  <div id="code"></div>
+  <p>Las anotaciones se quedan en tu navegador.</p>
+  <form method="dialog"><button>Cerrar</button></form>
+</dialog>
+</body>
+</html>

@@ -16,6 +16,9 @@
   const actions=['extract','summary','scan'].map($).concat($('paper-query').querySelector('button'));
   function controls(d){
     const ready=!!d.pdf;
+    $('annotate').disabled=!ready;
+    $('present').hidden=!ready;
+    if(ready)$('present').href='./exponer.html?'+new URLSearchParams({pdf:d.url,pagina:d.num});
     pages.value=d.num;pages.max=d.pdf?.numPages||1;pages.disabled=!ready;
     $('page-total').textContent='/ '+(d.pdf?.numPages||'…');
     next.disabled=!ready||d.num===d.pdf.numPages;prev.disabled=!ready||d.num===1;
@@ -25,6 +28,7 @@
     $('stop-task').hidden=!d.task;
   }
   function close(){
+    window.tinta?.reset();
     const d=active;active=null;version++;clearTimeout(delay);
     if(!d)return;
     if(reader.classList.contains('max')&&document.fullscreenElement)document.exitFullscreen().catch(()=>{});
@@ -43,6 +47,7 @@
     if(active)close();
     const d=active={num:1,zoom:1,text:new Map(),scanned:new Set(),low:new Set(),guide:Object.hasOwn(guides,signature)?guides[signature]:null};
     if(/^[a-f0-9]{12}$/.test(signature))url+='?v='+signature;
+    d.url=url;
     if(d.guide)d.text.set(1,d.guide);
     $('extract').textContent=d.guide?'Leer guía':'Leer página';
     $('reader-name').textContent=title;$('original-pdf').href=url;
@@ -67,6 +72,7 @@
     if(!d?.pdf||!valid(d))return;
     const id=++version;
     d.render?.cancel();controls(d);
+    window.tinta?.page(d.url,d.num);
     if(reset){sheet.scrollTop=sheet.scrollLeft=0;canvas.hidden=true;note.textContent='Cargando página…'}
     try{
       const page=await d.pdf.getPage(d.num);

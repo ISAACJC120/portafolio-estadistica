@@ -1,0 +1,82 @@
+/* Carcasa con luz rasante y teclado accesible */
+.device-rig:not(.three-ready) .body-3d,.three-ready .case-mesh:not(.body-3d){display:none}
+:root:not(.is-booting) .three-ready .calculator-device{background:linear-gradient(140deg,#b9baff16,#08092936 65%,#8573fc1a);border-color:#b3b3ff66;box-shadow:inset 2px 2px 4px #ffffff30,inset -2px -3px 5px #11112680}
+.calculator-device :is(button,a){transition:transform .12s,filter .15s}
+.calculator-device .lcd-frame{box-shadow:inset 1px 2px 6px #05061a,0 1px 2px #c1aeff88,0 0 24px #54faff18}
+
+/* Perfil y cuaderno */
+#perfil .profile-grid,.notebook{width:min(94%,880px);margin-inline:auto}
+#perfil .profile-grid{grid-template-columns:1fr 170px;gap:36px;align-items:start}
+#perfil .profile-portrait{grid-area:1/2;max-width:170px}
+#perfil .portrait-frame{padding:0;border-radius:46% 46% 44% 47%;overflow:hidden;transform:none;border:3px solid var(--line);aspect-ratio:1}
+#perfil .portrait-frame img{border-radius:50%;width:100%;height:100%;object-fit:cover;object-position:center 25%}
+#perfil .portrait-caption,#perfil .portrait-label{display:none}
+#perfil h2{font-size:clamp(2.3rem,4.8vw,4rem);line-height:1.08}
+#perfil .profile-copy p:not(.eyebrow){line-height:1.68}
+#motto{white-space:nowrap}
+.notebook{margin-top:3rem}
+.notebook h3{font-size:clamp(1.65rem,4vw,2.4rem);letter-spacing:-.045em;margin:.45rem 0 1.45rem}
+.notebook .micro,#journal small,.settings small,.sample small{font:600 .84rem/1.5 var(--type);color:var(--violet);letter-spacing:.03em}
+#journal button{font:inherit;display:flex;align-items:center;text-align:left;border:0;border-top:1px solid var(--line);width:100%;gap:1.5rem;color:var(--ink);background:none;padding:1.45rem .3rem;border-radius:0}
+#journal img{width:120px;aspect-ratio:1.18;object-fit:cover;object-position:top;border-radius:12px}
+#journal strong{display:block;margin:.25em 0;font-size:1.3rem;line-height:1.25;overflow-wrap:anywhere}
+#journal span span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+#journal b{margin-left:auto;color:var(--accent-ink);font-size:1.55rem}
+#journal button:hover strong{color:var(--accent-ink);text-decoration:underline;text-underline-offset:.17em}
+
+/* Laboratorio */
+#lab-switch,.experiments,.sim-launch,.sim-actions,.sample{display:flex;gap:8px;flex-wrap:wrap}
+#lab-switch button{flex:auto}
+#simulations{border:1px solid var(--line);border-radius:22px;background:var(--surface);overflow:hidden}
+#simulations button{background:var(--raised);border:1px solid var(--line);border-radius:12px;font:600 1rem/1.3 var(--sans);color:var(--ink);padding:10px 15px;min-height:44px}
+#simulations button:hover{border-color:var(--accent-ink)}
+#simulations button:disabled{opacity:.5}
+.experiments{padding:14px;border-bottom:1px solid var(--line)}
+#simulations .experiments button{background:transparent;border-color:transparent;color:var(--muted)}
+#simulations .experiments button[aria-pressed=true],#simulations .sim-launch button:first-child{background:var(--accent);color:var(--on-accent)}
+#simulations .experiments button:hover{border-color:var(--accent-ink)}
+#experiment{display:grid;grid-template-columns: .85fr 1.15fr}
+#experiment>div{min-width:0;padding:clamp(18px,3.2vw,42px)}
+#experiment h3{font-size:clamp(1.65rem,3.2vw,2.3rem);line-height:1.1;letter-spacing:-.045em;margin:.45em 0}
+#experiment p{line-height:1.55;color:var(--muted);margin:1em 0}
+#experiment label{display:block;font-weight:600;margin-top:20px}
+#experiment input{display:block;width:100%;height:30px;accent-color:var(--violet);cursor:pointer}
+#experiment output{color:var(--accent-ink);float:right}
+.sim-launch,.sim-actions{margin-top:18px;align-items:center}
+#simulations .sim-launch button{flex:1;padding-inline:8px;font-variant-numeric:tabular-nums}
+.sim-actions small{width:100%}
+#simulations #transfer{color:var(--accent-ink)}
+.result-plot{background:radial-gradient(circle at 10% 15%,#845eff1a,transparent 55%),var(--soft);display:flex;flex-direction:column;justify-content:center}
+#experiment #finding{margin:18px 0 0;border-top:1px solid var(--line);padding-top:18px;color:var(--ink);font-size:1.04rem}
+#plot{width:100%;display:block;overflow:visible}
+#plot text{fill:currentColor;text-anchor:middle;font:16px var(--type)}
+#plot circle{touch-action:none;cursor:grab;fill:var(--accent-ink);stroke:var(--soft);stroke-width:2}
+#plot circle:is(:focus,:active){fill:var(--pink);stroke:var(--ink);outline:none}
+.sample{align-items:center;gap:25px;margin-bottom:20px}
+.sample strong{display:block;font-size:2.2rem;line-height:1.15}
+.sample span,.legend{color:var(--muted);font-size:.93rem}
+.prop{width:94px;height:100px;display:grid;place-items:center;perspective:500px;transform:rotate(-8deg)}
+#solid{width:76px;height:76px;transform-style:preserve-3d}
+#solid i{background:linear-gradient(145deg,#f8f9ff,#afa2ff);color:#261b4c;position:absolute;inset:0;border-radius:13px;display:grid;place-items:center;font:normal 66px/76px "Segoe UI Symbol",sans-serif;backface-visibility:hidden;box-shadow:inset 0 0 0 2px #ffffff66}
+#solid.coin i{border-radius:50%;background:linear-gradient(135deg,#fff2ba,#ffb653);border:4px double #a96413;font:700 38px var(--sans);color:#7b4219;box-shadow:0 5px #ae6217}
+.observation{display:grid;gap:10px;align-items:center;grid-template-columns:42px 1fr auto;font-size:.95rem;font-variant-numeric:tabular-nums;margin:10px 0}
+.observation div{position:relative;background:var(--line);border-radius:6px;height:14px}
+.observation i{display:block;background:linear-gradient(90deg,var(--violet),var(--accent-ink));border-radius:6px;height:100%;transition:width .35s}
+.observation em{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--pink)}
+.observation span{min-width:102px;text-align:right}
+@media(max-width:850px){
+ #experiment{grid-template-columns:1fr}
+ #perfil .profile-grid{grid-template-columns:1fr;gap:20px}
+ #perfil .profile-portrait{grid-area:1/1;width:106px}
+ #perfil h2{font-size:clamp(1.75rem,8vw,3.2rem)}
+ #journal img{width:72px;aspect-ratio:.8}
+ #journal button{gap:12px;align-items:start}
+ #journal strong{font-size:1.1rem}
+ #journal b{display:none}
+ .experiments button{flex:1 0 43%}
+ #simulations .experiments button{padding:7px 4px;font-size:.96rem}
+ .sample{gap:14px}
+ .sample span{font-size:.85rem}
+ .sim-launch{gap:5px}
+}
+@media(prefers-reduced-motion:reduce){.observation i{transition:none}}
