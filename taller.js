@@ -1,41 +1,16 @@
 (() => {
   'use strict';
-  const $=id=>document.getElementById(id),root=document.documentElement;
-  const node=(tag,str)=>{const el=document.createElement(tag);el.textContent=str;return el};
-  function journal(){
-    if(!window.cuaderno?.length)return;
-    const list=$('journal');
-    list.parentElement.hidden=false;
-    list.replaceChildren();
-    for(const e of [...window.cuaderno].reverse()){
-      const item=node('button',''),copy=node('span','');
-      if(/^[a-f0-9]{12}$/.test(e.portada)){
-        const cover=new Image();
-        cover.loading='lazy';cover.alt='';cover.src=e.ruta.replace(/\.pdf$/,'.webp')+'?v='+e.portada;
-        item.append(cover);
-      }
-      const title=String(e.titulo).trim();
-      copy.append(node('small',[e.categoria,e.unidad?'Unidad '+e.unidad:''].filter(Boolean).join('   /   ')),
-        node('strong',title===title.toUpperCase()?title.slice(0,1)+title.slice(1).toLocaleLowerCase('es'):title));
-      const description=String(e.reflexion||e.descripcion||'').replace(/^Qué aprendí:\s*/i,'');
-      if(description)copy.append(node('span',description));
-      item.append(copy,node('b','↗'));
-      item.onclick=()=>window.leerDocumento(e.ruta,title,null,e.portada);
-      list.append(item);
-    }
-  }
-  document.addEventListener('archivo:listo',journal);
-  journal();
-  const marker=new IntersectionObserver(entries=>{
+  const root=document.documentElement;
+  const scene=document.getElementById('estudio');
+  // El dibujo se genera una sola vez, cuando el perfil se hace visible.
+  const observer=new IntersectionObserver(entries=>{
     if(!entries[0].isIntersecting)return;
-    marker.disconnect();
-    import('./rough-notation.esm.js').then(({annotate})=>{
-      const line=annotate($('motto'),{type:'underline',color:'#ac7cff',strokeWidth:3,
-        animate:root.dataset.motion!=='off',iterations:2,padding:3});
-      line.show();
-    }).catch(()=>{});
+    observer.disconnect();
+    import('./estudio.js?v=72').then(m=>m.dibujar(scene)).catch(()=>{
+      scene.parentElement.hidden=true;
+    });
   });
-  marker.observe($('motto'));
+  observer.observe(scene);
 
   // Reservar WebGL para la portada, si hay capacidad y la vista sigue activa.
   let loading=false;

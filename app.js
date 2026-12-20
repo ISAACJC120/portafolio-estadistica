@@ -256,8 +256,6 @@
     search.addEventListener("input", render); filter.addEventListener("change", render);
     $("reset-filters").addEventListener("click", () => { search.value = ""; filter.value = ""; setCourse(); search.focus(); });
     window.addEventListener("hashchange", abrirHash); setCourse(); abrirHash();
-    window.cuaderno=evidence.filter(e=>e.titulo&&localPdf(e)).map(e=>({...e,ruta:localPdf(e),categoria:sections.find(s=>s.id===e.seccion)?.nombre}));
-    document.dispatchEvent(new Event("archivo:listo"));
     window.archivoJarvis={
       buscar:window.BuscarEvidencias.create(evidence,sections),failure,
       mostrar(e,pdf=false){
